@@ -85,44 +85,6 @@ export function histogramBars(h: Histogram): [number, number, number, number][] 
   return h.counts.map((count, i) => [(h.edges[i] + h.edges[i + 1]) / 2, count, h.edges[i], h.edges[i + 1]]);
 }
 
-export interface Fit {
-  slope: number;
-  intercept: number;
-  r2: number | null;
-  n: number;
-}
-
-/** Least squares of y on x over the days where both are defined: battery_plan.analysis.fit. */
-export function linearFit(x: Column, y: Column): Fit | null {
-  const xs: number[] = [];
-  const ys: number[] = [];
-  x.forEach((xv, i) => {
-    if (isNum(xv) && isNum(y[i])) {
-      xs.push(xv);
-      ys.push(y[i] as number);
-    }
-  });
-  if (xs.length < 2) return null;
-  const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
-  const my = ys.reduce((a, b) => a + b, 0) / ys.length;
-  let sxx = 0;
-  let sxy = 0;
-  for (let i = 0; i < xs.length; i++) {
-    sxx += (xs[i] - mx) ** 2;
-    sxy += (xs[i] - mx) * (ys[i] - my);
-  }
-  if (sxx === 0) return null;
-  const slope = sxy / sxx;
-  const intercept = my - slope * mx;
-  let residual = 0;
-  let total = 0;
-  for (let i = 0; i < xs.length; i++) {
-    residual += (ys[i] - (slope * xs[i] + intercept)) ** 2;
-    total += (ys[i] - my) ** 2;
-  }
-  return { slope, intercept, r2: total ? 1 - residual / total : null, n: xs.length };
-}
-
 /** Scatter points [x, y, label] where both are defined. */
 export function scatter(x: Column, y: Column, labels: string[]): [number, number, string][] {
   const out: [number, number, string][] = [];

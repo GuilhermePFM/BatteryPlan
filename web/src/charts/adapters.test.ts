@@ -8,7 +8,6 @@ import {
   hasData,
   heatCells,
   histogram,
-  linearFit,
   negate,
   normaliseToFirst,
   pairs,
@@ -47,17 +46,6 @@ describe("adapters keep nulls as gaps", () => {
     expect(h.counts.reduce((a, b) => a + b, 0)).toBe(4);
     expect(h.edges[0]).toBe(0);
     expect(h.edges[h.edges.length - 1]).toBe(3);
-  });
-
-  it("fits like battery_plan.analysis.fit, skipping undefined days", () => {
-    const fit = linearFit([1, 2, null, 3], [2, 4, 100, 6])!;
-    expect(fit.slope).toBeCloseTo(2);
-    expect(fit.intercept).toBeCloseTo(0);
-    expect(fit.r2).toBeCloseTo(1);
-    expect(fit.n).toBe(3);
-    expect(linearFit([1, 1], [2, 3])).toBeNull();
-    expect(linearFit([1, null], [2, 3])).toBeNull();
-    expect(linearFit([1, 2], [5, 5])!.r2).toBeNull();
   });
 
   it("quantiles, scatter and heat cells", () => {

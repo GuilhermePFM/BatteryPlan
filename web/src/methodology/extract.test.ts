@@ -53,10 +53,8 @@ describe("extractMethodology on docs/model/model.md", () => {
 });
 
 describe("extractMethodology on a note with a figure", () => {
-  it("resolves the image and renders it as a figure", () => {
-    const { markdown } = extractMethodology("## 1. A\n\n![A plot](figures/plot.png)\n", {
-      resolveImage: (path) => (path === "figures/plot.png" ? "/assets/plot.png" : undefined),
-    });
+  it("keeps the image and renders it as a figure", () => {
+    const { markdown } = extractMethodology("## 1. A\n\n![A plot](/assets/plot.png)\n");
     expect(markdown).toContain("](/assets/plot.png)");
     expect(renderMarkdown(markdown)).toContain('<figure class="md-figure"><img src="/assets/plot.png"');
   });

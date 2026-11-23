@@ -10,13 +10,12 @@ ENV UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/app/.venv \
     PATH="/app/.venv/bin:$PATH" \
-    PYTHONUNBUFFERED=1 \
-    MPLCONFIGDIR=/tmp/matplotlib
+    PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
 # `--no-dev` keeps the image to the runtime solver stack; build it with
-# `--build-arg GROUPS=--all-groups` to get pytest, mypy, ruff and jupyterlab.
+# `--build-arg GROUPS=--all-groups` to get pytest, mypy and ruff.
 ARG GROUPS=--no-dev
 
 # Dependencies first, in their own layer: they only change when the lock does.

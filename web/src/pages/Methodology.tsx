@@ -8,14 +8,6 @@ import { repoUrl } from "../lib/config";
 import { extractMethodology } from "../methodology/extract";
 import { renderMarkdown } from "../methodology/render";
 
-const figures = import.meta.glob("../../../docs/model/figures/*", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
-
-function resolveImage(path: string): string | undefined {
-  const name = path.replace(/^\.\//, "").replace(/^figures\//, "");
-  const key = Object.keys(figures).find((k) => k.endsWith(`/figures/${name}`));
-  return key ? figures[key] : undefined;
-}
-
 function useCurrentHeading(ids: string[]): string | null {
   const [current, setCurrent] = useState<string | null>(null);
   useEffect(() => {
@@ -38,7 +30,7 @@ function useCurrentHeading(ids: string[]): string | null {
 
 export default function Methodology() {
   const { html, headings } = useMemo(() => {
-    const extracted = extractMethodology(modelMarkdown, { repoDocsUrl: repoUrl, resolveImage });
+    const extracted = extractMethodology(modelMarkdown, { repoDocsUrl: repoUrl });
     return { html: renderMarkdown(extracted.markdown), headings: extracted.headings };
   }, []);
   const ids = useMemo(() => headings.map((h) => h.id), [headings]);

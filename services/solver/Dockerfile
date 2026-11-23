@@ -7,10 +7,7 @@
 # running local_worker.py, which polls LocalStack's queue (docker-compose.yml).
 FROM public.ecr.aws/lambda/python:3.12 AS base
 
-# matplotlib, a dependency of the package, wants a writable config dir; /tmp is
-# the only writable path on Lambda.
-ENV MPLCONFIGDIR=/tmp/matplotlib \
-    PLD_CSV=${LAMBDA_TASK_ROOT}/data/pld_hourly.csv \
+ENV PLD_CSV=${LAMBDA_TASK_ROOT}/data/pld_hourly.csv \
     CONTRACTS_DIR=${LAMBDA_TASK_ROOT}/contracts
 
 # Dependencies from uv.lock: the package's own plus the `solver` group. boto3
