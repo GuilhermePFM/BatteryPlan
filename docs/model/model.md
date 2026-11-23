@@ -309,10 +309,10 @@ horizon.
 ### One program per horizon
 
 The merchant case is a **linear program**. The test case (1 MW delivered, 4 h,
-RTE 85%, 0.001%/cycle, 670 days) solves in about 2.3 s and 245 MB through PuLP,
-against the solver Lambda's limit of 600 s, at stock HiGHS settings.
-A rolling 24+24 h window came within 0.03–0.12% of that value, so it saves
-nothing worth its complexity.
+RTE 85%, 0.001%/cycle, 670 days) solves in about 2 s through PuLP, against the
+solver Lambda's limit of 600 s, at stock HiGHS settings. A rolling 24+24 h window
+came within 0.03–0.12% of that value when it was measured, before its code was
+removed, so it saves nothing worth its complexity.
 
 ### The contracted case: relaxation first
 
@@ -325,11 +325,12 @@ solution is optimal for the MILP.** Setting $z_t = 1$ exactly where $d_t > 0$
 makes it feasible, and a feasible point that attains an upper bound is optimal.
 Branch and bound is then skipped.
 
-Otherwise the MILP is solved. Two full cycles at full power take
-$2E/\overline{D}$ hours, so the limit is expected to bind mainly for batteries
-of more than 6 h. On the CCEE data it did not bind in any of 28 configurations
-from 4 to 24 h, and with the binaries forced on every day the slowest solve took
-57.8 s ([`solve.md`](../solve.md#the-12-h-limit)).
+Otherwise the MILP is solved. Two contractual cycles deliver at most $8P$ MWh,
+which takes 8 h at full power whatever the battery's duration, so the limit can
+bind only when a plan spreads that energy over hours at partial power. On the
+CCEE data it did not bind in any of 28 configurations from 4 to 24 h, and with
+the binaries forced on every day the slowest solve took under a minute
+([`solve.md`](../solve.md#the-12-h-limit)).
 
 ### Choosing the submarket
 
@@ -353,7 +354,7 @@ A single program sees the whole horizon, including the days an operator would
 not yet know. Even a 24+24 h rolling window sees tomorrow while deciding today.
 A **24+0 backtest** therefore decides each day without the next one in view. The
 ratio between that revenue and the perfect-foresight value defines the **capture
-factor** $\phi$ of §8, shown with its sensitivity. At 4 h it is 0.965 to 0.980
+factor** $\phi$ of §8, shown with its sensitivity. At 4 h it is 0.965 to 0.981
 depending on the submarket ([`solve.md`](../solve.md#capture-factor-240-backtest)).
 It is still an upper bound, since the backtest sees each day's prices in full.
 
@@ -423,9 +424,9 @@ $$
 
 ### 8.3 Base revenue from the dispatch
 
-The solver sees 670 days. 305 calendar days occur in both 2025 and 2026 and 60
-in only one of them, so a plain sum would overweight part of the year. The
-annual base gives **each calendar month the same weight**. With $v_\delta$ the
+A run covers 365 to 731 days. Over all 670 days of the bundled PLD, 305 calendar
+days occur in both 2025 and 2026 and 60 in only one of them, so a plain sum would
+overweight part of the year. The annual base gives **each calendar month the same weight**. With $v_\delta$ the
 value of day $\delta$ restated to the May 2026 base by the IPCA index $I$,
 $\mathcal{D}_m$ the days observed in calendar month $m$, and $D_m$ its days in a
 365-day year,

@@ -174,7 +174,7 @@ export function rankingBars(r: Result, p: Palette): ChartOption {
 
 // -- prices -----------------------------------------------------------------
 
-/** The day's floor to ceiling with its mean. The axis follows the data: the PLD has no 200 cap. */
+/** The day's floor to ceiling with its mean. The axis follows the data. */
 export function dailyPriceBand(r: Result, p: Palette): ChartOption {
   const d = r.detail.daily;
   const n = d.date.length;

@@ -112,7 +112,7 @@ Push to `main`, or run **deploy** from the Actions tab. It:
    minutes, `index.html` `no-cache`), and invalidates `/index.html`.
 
 The summary of the run shows the URL (`https://dxxxx.cloudfront.net`). Check:
-`/api/health`, sign-in with Google, a short run, an upload.
+`/api/health`, sign-in with Google, a one-year run, an upload.
 
 Budget alerts need no confirmation: they arrive at 80 % of actual and 100 % of
 forecast monthly spend. The budget counts only resources tagged

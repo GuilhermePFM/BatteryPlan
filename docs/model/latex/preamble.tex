@@ -24,10 +24,3 @@
 \setlength{\belowdisplayskip}{10pt plus 2pt minus 2pt}
 \allowdisplaybreaks
 
-% The combined document is a report, where each note is a part: restart the
-% chapter numbering at every part so that a "§4.2" reference inside a note
-% still points at the section the Markdown numbered 4.2. In the standalone
-% articles there are no chapters, and nothing below applies.
-\makeatletter
-\@ifundefined{chapter}{}{\@addtoreset{chapter}{part}}
-\makeatother

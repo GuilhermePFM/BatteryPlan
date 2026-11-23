@@ -11,8 +11,9 @@ of its value an operator without foresight could capture.*
 A solve is **one program over the whole horizon**, per submarket and case, in
 `modelling/hourly.py` and `modelling/portfolio.py`.
 
-- The merchant case is an LP, about 2.3 s and 245 MB for 670 days through PuLP. A
-  24+24 h rolling window came within 0.03–0.12%, so the product has no windows.
+- The merchant case is an LP, about 2 s for 670 days through PuLP. A 24+24 h
+  rolling window came within 0.03–0.12% when it was measured, before its code was
+  removed, so the product has no windows.
 - The contracted case solves the LP relaxation first. If no day exceeds 12
   injection hours that solution is the MILP optimum; otherwise the days that
   break the limit receive the binary `z_t`, and the solve repeats until none does.

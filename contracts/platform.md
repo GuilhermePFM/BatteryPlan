@@ -68,14 +68,13 @@ Days are UTC. `run_id` is a ULID (26 chars, Crockford base32).
 - On receiving a job: move the run `queued → running` on condition
   `status = queued`. If the condition fails the message is a redelivery:
   log and return without work.
-- Progress: write `progress` at once on the first event and on each new phase
-  or pass, otherwise at most every 3 s, plus once at the end.
+- Progress: write `progress` before each program, plus once at the end.
 - Deadline: solve within the invocation's remaining time less 45 s for the
-  writes that follow; a search out of time stops early with a within-budget
-  plan and `certificate.stopped_early = true`.
+  writes that follow; a solve out of time fails the run with `solver_failed`
+  and refunds it, and never returns a partial plan.
 - Success: put the plan CSV at `plans/<run_id>.csv`, then set `succeeded`,
   `result_json`, `plan_csv_key`, `finished_at`.
-- An error the user caused (`PriceFileError` → `prices_invalid`, a
+- An error the user caused (`PldFileError` → `prices_invalid`, a
   `ValueError` from the dates → `request_invalid`): set `failed` with the
   error, refund, and return normally, so the message is not retried.
 - Anything else: raise. With `maxReceiveCount = 1` the message goes to the

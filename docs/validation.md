@@ -14,7 +14,7 @@ re-asserting its algebra. Re-stating `S(t) = S(t−1) + …` in a test proves on
 it was typed twice.
 
 ```bash
-uv run pytest        # 206 tests, about two minutes
+uv run pytest        # 207 tests, about two minutes
 ```
 
 A skipped test fails the run: `tests/conftest.py` turns any skip into a failure,
@@ -23,7 +23,7 @@ report green having checked nothing.
 
 | File | Tests | Covers |
 | --- | --: | --- |
-| `test_hourly.py` | 65 | The hourly program: the LP equals the MILP with an explicit binary, no simultaneous charge and discharge, netting of zero-loss ties, one day is 24 rows, the local price shape is kept, and each contract limit of §4.5, including the rolling 366 cycles and the 12 h binary |
+| `test_hourly.py` | 66 | The hourly program: the LP equals the MILP with an explicit binary, no simultaneous charge and discharge, netting of zero-loss ties, one day is 24 rows, the local price shape is kept, and each contract limit of §4.5, including the rolling 366 cycles and the 12 h binary |
 | `test_portfolio.py` | 14 | The 4 × 2 grid, the balanced year, the last twelve months, the ranking and regret from the merchant case, and the 24+0 backtest |
 | `test_pld.py` | 57 | The canonical file against its SHA, the handling of overlapping exports, and the upload check against the verdicts shared with Go and TypeScript |
 | `test_contracts.py` | 38 | The JSON Schemas of `contracts/v2`, their examples, the params-hash vectors, canonical JSON, the span rule, and a built result against the schema and its 300 KB ceiling |

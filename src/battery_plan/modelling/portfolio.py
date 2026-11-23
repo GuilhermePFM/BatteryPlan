@@ -185,7 +185,7 @@ def solve_portfolio(
 def backtest_day_ahead(prices: pd.Series, battery: HourlyBattery) -> HourlySolution:
     """The 24+0 merchant backtest: each day is decided with no view of the next.
 
-    The state of charge and the cycle count carry across midnight. A day's
+    The storage and the cycle count carry across midnight. A day's
     program places no value on energy left in the store, so that is what the
     missing foresight costs.
     """

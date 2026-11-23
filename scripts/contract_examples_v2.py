@@ -5,11 +5,11 @@
 Everything in that directory is an output of this script:
 
 * ``run-request.example.json`` — a 30 MW, 4 h battery over the bundled PLD's
-  first full calendar year window;
+  first twelve full calendar months, February 2025 to January 2026;
 * ``result.example.json`` — what that request solves to;
 * ``job-message.example.json`` — the same run as the API queues it;
 * ``run-record.example.json`` — the run while it is solving. The succeeded
-  record is this plus the result, which ``tests/test_contracts_v2.py`` builds,
+  record is this plus the result, which ``tests/test_contracts.py`` builds,
   so the result is not stored twice;
 * ``params-hash.json`` — the test vectors of the v2 params hash, one on the
   bundled prices and one on an upload.
