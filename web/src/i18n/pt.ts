@@ -4,7 +4,7 @@ import type { Messages } from "./en";
 
 export const pt: Messages = {
   meta: {
-    title: "BatteryPlan: vale a pena comprar esta bateria no Brasil?",
+    title: "Viabilidade BESS: vale a pena comprar esta bateria no Brasil?",
     description: "Avalie uma bateria no mercado de PLD horário do Brasil: quatro submercados, contrato de capacidade contra arbitragem merchant, e VPL, TIR e payback em BRL. Veja os resultados e simule a sua.",
   },
   common: {
@@ -20,13 +20,14 @@ export const pt: Messages = {
     signIn: "Entrar",
     signInDev: "Entrar (dev)",
     skip: "Ir para o conteúdo",
-    home: "BatteryPlan, início",
+    brand: "Viabilidade BESS",
+    home: "Viabilidade BESS, início",
     mainNav: "Principal",
     results: "Resultados",
     run: "Simular",
     method: "Método",
     mock: "API simulada: as execuções acontecem nesta aba e nada sai do navegador.",
-    footer: "BatteryPlan, por Guilherme Machado. Os preços são o PLD horário da CCEE, de janeiro de 2025 a novembro de 2026.",
+    footer: "Viabilidade BESS, por Guilherme Machado. Os preços são o PLD horário da CCEE, de janeiro de 2025 a novembro de 2026.",
     footerNav: "Rodapé",
     source: "Código",
     privacy: "Privacidade",
@@ -234,7 +235,7 @@ export const pt: Messages = {
   },
   disclaimer: {
     title: "Aviso legal",
-    lede: "O BatteryPlan é uma ferramenta educacional e de pesquisa. Ele não oferece consultoria financeira, de investimento, jurídica, tributária, regulatória ou de engenharia.",
+    lede: "Viabilidade BESS é uma ferramenta educacional e de pesquisa. Não oferece consultoria financeira, de investimento, jurídica, tributária, regulatória ou de engenharia.",
     estimatesTitle: "Os resultados são estimativas",
     estimates: "O modelo simplifica o mercado e a operação da bateria: tem previsão de preços limitada, uma bateria idealizada e premissas financeiras escolhidas por você ou fixadas por padrão. Ver a <method>Metodologia</method>. Preços passados do PLD não garantem preços futuros. Regras de mercado, tarifas, encargos e tributos mudam, e nem todos estão no modelo.",
     dataTitle: "Os dados podem conter erros",

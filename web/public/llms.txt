@@ -1,4 +1,4 @@
-# BatteryPlan
+# BESS Feasibility
 
 > Values a battery in Brazil's hourly PLD market (contracted capacity against
 > merchant arbitrage, NPV, IRR and payback in BRL). Written for people.

@@ -1,6 +1,6 @@
 # Battery dispatch and investment model
 
-Formulation of the BatteryPlan investment question for Brazil's hourly PLD
+Formulation of the BESS Feasibility investment question for Brazil's hourly PLD
 market: is this battery worth buying, in which submarket, and under which
 business model?
 
