@@ -9,7 +9,7 @@ import { capexIndexYears, type FinanceInputs } from "./model";
 
 export type Product = "A" | "B";
 export type RevenueBasis = "balanced" | "last12";
-export type Provenance = "contract" | "client" | "measured" | "assumption";
+export type Provenance = "lrcap" | "client" | "measured" | "assumption";
 
 /** Opening prices, BRL/MW-year at May 2026 (Editais 5/2026 and 6/2026, item 10.5.1). */
 export const OPENING_PRICE: Record<Product, number> = { A: 1_760_000, B: 1_580_000 };
@@ -119,7 +119,7 @@ const MACRO_BOUNDS: FinanceBounds[] = [
 export const MACRO_FIELDS = MACRO_BOUNDS.map((spec) => localized(spec));
 
 const INVESTMENT_BOUNDS: FinanceBounds[] = [
-  { key: "bid", min: 0, max: 10_000_000, provenance: "contract" },
+  { key: "bid", min: 0, max: 10_000_000, provenance: "lrcap" },
   { key: "capexPerMw", min: 0, max: 100_000_000, provenance: "assumption" },
   { key: "opexPerMw", min: 0, max: 20_000_000, provenance: "assumption" },
   { key: "replacementShare", min: 0, max: 300, provenance: "assumption" },

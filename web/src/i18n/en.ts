@@ -281,7 +281,7 @@ export const en = {
       penaltyAllowance: { label: "Penalty allowance", unit: "BRL / year", help: "Contracted case only." },
     },
     products: { A: "Product A (Leilão 5/2026, national content)", B: "Product B (Leilão 6/2026)" },
-    provenance: { contract: "contract", client: "your input", measured: "measured", assumption: "assumption" },
+    provenance: { lrcap: "LRCAP", client: "your input", measured: "measured", assumption: "assumption" },
   },
   investment: {
     never: "never",

@@ -280,7 +280,7 @@ export const pt: Messages = {
       penaltyAllowance: { label: "Provisão para penalidades", unit: "BRL / ano", help: "Apenas no caso contratado." },
     },
     products: { A: "Produto A (Leilão 5/2026, conteúdo nacional)", B: "Produto B (Leilão 6/2026)" },
-    provenance: { contract: "contrato", client: "seu dado", measured: "medido", assumption: "premissa" },
+    provenance: { lrcap: "LRCAP", client: "seu dado", measured: "medido", assumption: "premissa" },
   },
   investment: {
     never: "nunca",
