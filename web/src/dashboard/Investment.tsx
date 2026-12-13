@@ -164,6 +164,9 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
   const opening = OPENING_PRICE[product];
   const invalid = Object.keys(errors).length > 0;
   const noMargin = view.contracted !== null && view.contracted.replacements.length >= 10;
+  // A one-year run has its last twelve months equal to the balanced year, so the basis changes nothing.
+  const sameBasis = result.cases.every((c) => Math.abs(c.last_twelve_months_brl - c.balanced_year_brl) <= 1e-6 * Math.max(1, Math.abs(c.balanced_year_brl)));
+  const best = views[0].merchant;
 
   const fieldset = (legend: string, note: string, fields: FinanceField[]) => (
     <fieldset className="group">
@@ -199,7 +202,7 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
           <p className="sub">{t.headline(brl(views[0].merchant.npv), pct(inputs.discountRate), pct(realDiscountRate(inputs.discountRate, inputs.ipca)))}</p>
         </div>
         <div className="stats">
-          <Stat k={t.merchantIrr} v={pct(views[0].merchant.irr)} n={t.payback(years(views[0].merchant.payback))} />
+          <Stat k={t.merchantIrr} v={pct(best.irr)} n={best.irr === null && best.payback === null ? t.neverRepays : t.payback(years(best.payback))} />
           <Stat k={t.contractedNpv} v={views[0].contracted ? brlShort(views[0].contracted.npv) : all.common.na} n={t.noLocational} />
           <Stat k={t.lowestBid} v={views[0].contracted ? brl(views[0].minBid) : all.common.na} n={t.bidNote(brl(opening))} />
         </div>
@@ -239,6 +242,26 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
             </button>
           </div>
         </div>
+        {!eligible || sameBasis ? (
+          <div style={{ display: "grid", gap: 8, marginBottom: 16 }}>
+            {!eligible ? (
+              <div className="banner" role="status">
+                <WarningCircle size={18} aria-hidden="true" />
+                <span>
+                  <span className="banner-title">{t.auctionProduct}.</span> {t.productNoEffect}
+                </span>
+              </div>
+            ) : null}
+            {sameBasis ? (
+              <div className="banner" role="status">
+                <WarningCircle size={18} aria-hidden="true" />
+                <span>
+                  <span className="banner-title">{t.revenueBasis}.</span> {t.basisNoEffect}
+                </span>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         {fieldset(t.macro, t.macroNote, MACRO_FIELDS)}
         {fieldset(t.investment, t.investmentNote, INVESTMENT_FIELDS)}
         {fieldset(t.tax, t.taxNote, TAX_FIELDS)}

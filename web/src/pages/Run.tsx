@@ -133,6 +133,9 @@ export function Run() {
   const [failure, setFailure] = useState<{ error: unknown } | null>(null);
   const [me, setMe] = useState<Me | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  // The contract warnings the user was shown on submit; a second submit with the same ones runs.
+  const [reviewed, setReviewed] = useState<string | null>(null);
+  const review = useRef<HTMLDivElement>(null);
 
   const errors: FormErrors = useMemo(() => {
     const found = validate(values, fileInfo);
@@ -203,6 +206,12 @@ export function Run() {
       first?.focus();
       return;
     }
+    const pending = contractWarnings(values).join("\n");
+    if (pending && reviewed !== pending) {
+      setReviewed(pending);
+      requestAnimationFrame(() => review.current?.focus());
+      return;
+    }
     if (!auth.token) {
       saveDraft(values);
       auth.signIn("/run");
@@ -251,6 +260,7 @@ export function Run() {
   const dateMax = fileInfo?.lastDay && !fileInfo.problem ? fileInfo.lastDay : BUNDLED_END;
   const busy = phase !== "idle";
   const warnings = contractWarnings(values);
+  const reviewing = warnings.length > 0 && reviewed === warnings.join("\n");
   const sized = errors["battery.power_mw"] || errors["battery.duration_hours"] || errors["battery.round_trip_efficiency"] || errors["battery.charge_rate_mw"] || errors["battery.discharge_rate_mw"] ? null : physicalBattery(values);
   const automatic = automaticRates(values);
   const shownFailure = failure ? describeError(failure.error) : null;
@@ -422,10 +432,18 @@ export function Run() {
                 </div>
               ) : null}
               {touched && !valid ? <span className="error-text">{t.fixFields}</span> : null}
+              {reviewing ? (
+                <div className="banner" role="alert" ref={review} tabIndex={-1}>
+                  <WarningCircle size={18} aria-hidden="true" />
+                  <span>
+                    <span className="banner-title">{t.reviewTitle}</span> {warnings.join(" ")} {t.reviewNote}
+                  </span>
+                </div>
+              ) : null}
               {auth.account ? (
                 <>
                   <button type="submit" className="btn btn-primary" disabled={busy}>
-                    {t.phase[phase]}
+                    {reviewing && phase === "idle" ? t.runAnyway : t.phase[phase]}
                   </button>
                   <p className="quota">
                     {quota ? (
@@ -438,7 +456,7 @@ export function Run() {
               ) : (
                 <>
                   <button type="submit" className="btn btn-primary">
-                    <SignIn size={16} weight="bold" aria-hidden="true" /> {t.signInToRun}
+                    <SignIn size={16} weight="bold" aria-hidden="true" /> {reviewing ? t.signInAnyway : t.signInToRun}
                   </button>
                   <p className="quota">{t.signInNote}</p>
                 </>
