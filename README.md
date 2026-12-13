@@ -49,7 +49,7 @@ flowchart LR
 ```
 
 The browser polls `GET /api/runs/{id}` every 3 s while a run is queued or running;
-the solver writes its progress to the run's item at most every 3 s. Payloads are
+the solver writes its progress to the run's item before each program. Payloads are
 fixed by the JSON Schemas in [`contracts/`](contracts/README.md), and everything
 around them (table items, routes, error codes, the refund rule, the local stack)
 by [`contracts/platform.md`](contracts/platform.md). Terraform in `infra/`,

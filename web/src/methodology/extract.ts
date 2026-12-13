@@ -22,8 +22,6 @@ export interface Extracted {
 export interface ExtractOptions {
   /** Base URL for links to other repository documents, relative to docs/model/; empty keeps them as text. */
   repoDocsUrl?: string;
-  /** Resolves an image path relative to docs/model/ to the URL the page can load. */
-  resolveImage?: (path: string) => string | undefined;
 }
 
 export function slugify(text: string): string {
@@ -104,10 +102,7 @@ export function stripDroppedLinks(block: string): string {
 /** Links to other repository documents point at the repository, or become plain text. */
 export function rewriteLinks(block: string, options: ExtractOptions): string {
   return block.replace(/(!?)\[([^\]]*)\]\(([^)\s]+)\)/g, (whole, bang: string, text: string, href: string) => {
-    if (bang) {
-      const resolved = options.resolveImage?.(href);
-      return resolved ? `![${text}](${resolved})` : whole;
-    }
+    if (bang) return whole;
     if (/^(https?:|mailto:|#)/.test(href)) return whole;
     if (!options.repoDocsUrl) return text;
     const url = new URL(href, `${options.repoDocsUrl.replace(/\/$/, "")}/docs/model/`).toString();

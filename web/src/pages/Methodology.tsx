@@ -11,14 +11,6 @@ import { repoUrl } from "../lib/config";
 import { extractMethodology } from "../methodology/extract";
 import { renderMarkdown } from "../methodology/render";
 
-const figures = import.meta.glob("../../../docs/model/figures/*", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
-
-function resolveImage(path: string): string | undefined {
-  const name = path.replace(/^\.\//, "").replace(/^figures\//, "");
-  const key = Object.keys(figures).find((k) => k.endsWith(`/figures/${name}`));
-  return key ? figures[key] : undefined;
-}
-
 function useCurrentHeading(ids: string[]): string | null {
   const [current, setCurrent] = useState<string | null>(null);
   useEffect(() => {
@@ -43,7 +35,7 @@ export default function Methodology() {
   const { locale, t: all } = useI18n();
   const t = all.methodology;
   const { html, headings } = useMemo(() => {
-    const options = { repoDocsUrl: repoUrl, resolveImage };
+    const options = { repoDocsUrl: repoUrl };
     // Anchors are the English ones in both languages, so a link keeps working in either.
     const anchors = extractMethodology(modelMarkdown, options).headings.map((h) => h.id);
     const extracted = extractMethodology(locale === "pt" ? modelMarkdownPt : modelMarkdown, options);

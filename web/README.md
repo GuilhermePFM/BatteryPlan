@@ -12,8 +12,7 @@ mise exec -- pnpm build      # dist/
 ```
 
 The build reads files outside `web/`: the JSON Schemas under `../contracts` (form bounds and
-defaults), `../contracts/examples/pld-template.csv` and `../docs/model/model.md` with its
-figures. Build from a full checkout.
+defaults), `../contracts/examples/pld-template.csv` and `../docs/model/model.md`. Build from a full checkout.
 
 The site answers the investment question in BRL: submarket ranking, Contracted × Merchant and instant sensitivity. `src/finance/` implements §8 of [`model.md`](../docs/model/model.md) in the browser, so a change of capex, IPCA, nominal discount rate or real PLD growth needs no new run and no sign-in. Its tests run against `src/finance/golden-vectors.json`, written by the independent reference `scripts/finance_golden_vectors.py`.
 
@@ -44,7 +43,7 @@ Redirect URIs come from the page's origin: register `<origin>/auth/callback` as 
 
 ## Mock mode
 
-Runs queue for 2.5 s, then take 5 s per pass (four passes with a cycle budget, one without).
+Runs queue for 2.5 s, then take 0.9 s per case, eight in all.
 Three runs a day per account, repeats come back `cached`, and a run with an uploaded file fails
 with `prices_invalid`. To force an API error on the next `POST /api/runs`:
 

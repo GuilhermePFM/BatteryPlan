@@ -19,7 +19,7 @@ if ! command -v docker >/dev/null 2>&1; then
   exit 127
 fi
 
-# The dev groups (pytest, mypy, ruff, jupyterlab) are a separate image, so the
+# The dev groups (pytest, mypy, ruff) are a separate image, so the
 # default one stays small.
 if [[ ${DEV:-0} == 1 ]]; then
   BUILD_ARGS=(--build-arg "GROUPS=--all-groups")

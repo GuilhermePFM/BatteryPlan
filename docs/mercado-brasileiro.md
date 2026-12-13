@@ -1,9 +1,9 @@
 # Mercado brasileiro: dados da CCEE e referências
 
 *O que sabemos sobre o PLD, os dados em `data/raw/ccee`, o leilão de baterias e as
-premissas do produto. Levantamento de 22/11/2026.*
+premissas do produto. Levantamento de 22/11/2026, com o §4 remedido em 23/11/2026.*
 
-[← README](../README.md) · [formulação atual](model/model.md) · [dados atuais](data.md)
+[← README](../README.md) · [formulação](model/model.md) · [dados](data.md)
 
 Cada informação traz seu nível de confiança:
 
@@ -25,8 +25,8 @@ Cada informação traz seu nível de confiança:
 | Camada financeira | VPL, TIR, payback, capex máximo viável, reposição, inflação e impostos, em R$ |
 | Arbitragem durante o contrato de capacidade | **Não existe.** O despacho é do ONS e o resultado no PLD vai para a CONCAP (ver §6.3) |
 | TUST/TUSD | Fora do escopo por enquanto |
-| Horizonte de preços | Mantido o atual, sem cenários hidrológicos |
-| Funil (acesso aberto, email para sensibilidades) | Mantido como está |
+| Horizonte de preços | 670 dias de PLD, com runs de 365 a 731 dias e sem cenários hidrológicos |
+| Acesso | Resultados e sensibilidades financeiras abertos. Uma nova run exige login com Google |
 
 ## 2. O PLD
 
@@ -91,20 +91,22 @@ linhas de dados (24 horas × 4 submercados).
 
 ## 4. Valor da arbitragem por submercado
 
-**Método:** programa linear por submercado, com 1 MW, perdas de 5% na carga e na descarga,
-degradação de 0,001% por ciclo e limite de 500 ciclos por ano. Usa **previsão perfeita**,
-portanto é um **teto** da arbitragem. Não inclui custos de rede nem receita de capacidade.
+**Método:** programa linear por submercado sobre os 670 dias, com os padrões do §2 da
+formulação: 1 MW entregue, RTE de 85%, carga e descarga simétricas, degradação de 0,001% por
+ciclo e sem limite de ciclos. Usa **previsão perfeita**, portanto é um **teto** da arbitragem.
+Não inclui custos de rede nem receita de capacidade.
 
 ### Últimos 12 meses (21/11/2025 a 20/11/2026) *(Medido)*
 
 | Submercado | 2h (R$/MW-ano) | 4h (R$/MW-ano) | Capex máximo 2h (R$/kWh) | Capex máximo 4h (R$/kWh) |
 | --- | --: | --: | --: | --: |
-| Sudeste | 174.804 | 294.890 | 494 | 417 |
-| Nordeste | 163.268 | 267.993 | 461 | 379 |
-| Norte | 162.526 | 267.005 | 459 | 377 |
-| Sul | 142.287 | 226.676 | 402 | 320 |
+| Sudeste | 178.472 | 298.920 | 608 | 509 |
+| Nordeste | 166.034 | 271.736 | 565 | 463 |
+| Norte | 165.369 | 270.095 | 563 | 460 |
+| Sul | 142.025 | 224.983 | 484 | 383 |
 
-O capex máximo é o valor presente da receita em 10 anos a 12% ao ano, sem opex.
+O capex máximo é o valor presente da receita em 15 anos a 12% ao ano, por kWh entregue, sem
+opex, impostos, degradação ao longo dos anos ou reposição. A camada financeira inclui esses itens.
 
 ### Qual submercado escolher *(Medido)*
 
@@ -112,8 +114,8 @@ Comparação em 11 janelas móveis de 12 meses, com início mensal:
 
 | Duração | Vitórias | Maior perda por fixar no Sudeste | Diferença entre melhor e pior |
 | --- | --- | --: | --: |
-| 2h | Sudeste 8, Nordeste 3 | R$ 1.889/MW-ano | 13% a 21% |
-| 4h | Sudeste 11 | R$ 0 | 16% a 24% |
+| 2h | Sudeste 8, Nordeste 3 | R$ 1.864/MW-ano | 14,5% a 23,5% |
+| 4h | Sudeste 11 | R$ 0 | 16,9% a 25,8% |
 
 As janelas se sobrepõem e cobrem menos de dois anos, então isso **não prova** que o
 Sudeste será sempre o melhor. O Sul, por exemplo, foi o segundo na primeira janela e
@@ -121,28 +123,26 @@ o último na mais recente.
 
 ### Outros sinais *(Medido)*
 
-- Nos últimos 12 meses, 10% dos dias geraram de 37% a 42% da receita de arbitragem.
+- Nos últimos 12 meses, 10% dos dias geraram de 35% a 45% da receita de arbitragem.
 - Nos últimos 60 dias, cerca de 80% das horas ficaram no piso, e os picos sustentaram a receita.
 
 ## 5. Implicações para a formulação
 
 Com um só submercado por bateria:
 
-1. **Saem os dois mercados.** Somem `c1/c2`, `d1/d2` e o compromisso horário do Mercado 2
-   (§4.5), e o período passa de 30 para 60 minutos.
+1. **Há um só mercado por bateria.** Ela carrega e descarrega no PLD horário do seu
+   submercado, em períodos de 60 minutos.
 2. **A escolha do local não precisa de variável binária.** Os submercados não se acoplam,
    então resolver os quatro separadamente e comparar é exato. Isso também entrega o
    ranking e a perda de escolher outro local, que um único vencedor não mostraria.
 3. **O binário de carga/descarga deixa de ser necessário quando o preço é positivo.** Se
-   houvesse carga `c` e descarga `d` na mesma hora, reduzir `c` em `δ` e `d` em
-   `(1 - e_c)δ` mantém o estoque, reduz os ciclos e melhora o lucro em
-   `p·δ·[1 - (1 - e_c)(1 - e_d)] > 0`. O piso do PLD é positivo, então o despacho vira um
+   houvesse carga `c` e descarga `d` na mesma hora, reduzir `c` em `ε` e `d` em
+   `η_c·ε` mantém o estoque, reduz os ciclos e melhora o lucro em
+   `p·ε·(1 - η_c·η_d) > 0`. O piso do PLD é positivo, então o despacho vira um
    **programa linear**. Com perda zero há empate, e basta compensar carga e descarga.
 
-**Verificação** *(Medido)*: um ano horário resolve em menos de 1 s como LP, sem nenhuma
-hora com carga e descarga simultâneas, inclusive com orçamento de ciclos ativo. Em 14 dias,
-LP e MILP deram o mesmo valor nos 4 submercados, mas nesses casos o orçamento não
-chegou a limitar. **Decisão:** preços menores ou iguais a zero são rejeitados na entrada.
+A prova está no §5.1 da [formulação](model/model.md), e os testes comparam o LP com o MILP
+de binário explícito ([validação](validation.md)). **Decisão:** preços menores ou iguais a zero são rejeitados na entrada.
 
 ## 6. Leilão de capacidade (LRCAP Armazenamento 2026)
 
@@ -167,11 +167,11 @@ chegou a limitar. **Decisão:** preços menores ou iguais a zero são rejeitados
 | Conteúdo nacional | Exigido no produto A, não no B | [Atlas Público][atlas], [BNDES][bndes] |
 | Indexação | IPCA, reajuste anual em agosto, com base em maio/2026 | CRCAP 7.2, 7.3 |
 | Preço inicial | **R$ 1.760.000/MW-ano** (produto A) e **R$ 1.580.000/MW-ano** (produto B) | Editais 5/2026 e 6/2026, item 10.5.1 |
-| Valor-base por MW | **R$ 6.000.000/MW**, usado no teste de patrimônio líquido de consórcios (10% = R$ 600.000/MW). O plano o lê como investimento de referência, mas **os documentos não usam esse nome** | Edital, item 11.8.2.6.2; Esclarecimentos L5, item 20 |
+| Valor-base por MW | **R$ 6.000.000/MW**, usado no teste de patrimônio líquido de consórcios (10% = R$ 600.000/MW). Pode ser ponto de partida do capex, rotulado como premissa, pois **os documentos não o chamam de investimento de referência** | Edital, item 11.8.2.6.2; Esclarecimentos L5, item 20 |
 | Garantias | Proposta de R$ 60.000/MW; fiel cumprimento de R$ 600.000/MW | Edital 5/2026, itens 8.2 e 13.1 |
 
-Um projeto precisa de pelo menos **30 MW / 120 MWh**. O padrão atual do produto
-(2 MW / 4 MWh) não se qualifica.
+Um projeto precisa de pelo menos **30 MW / 120 MWh**. O padrão do produto (30 MW por 4 h
+entregues) atende a esse mínimo.
 
 ### 6.2 Receita, ressarcimentos e penalidades
 
@@ -195,7 +195,7 @@ que é a leitura conservadora.
 
 ### 6.3 Arbitragem e contrato não se somam
 
-A premissa anterior, de que a bateria contratada poderia arbitrar o PLD, **estava errada**. O
+A bateria contratada **não pode arbitrar o PLD**. O
 despacho é centralizado no ONS (CRCAP 5.1.1(i)) e os resultados da liquidação no PLD vão para a
 CONCAP (5.6). Os Esclarecimentos de 16/11/2026 confirmam que não há receita acessória (Leilão 5,
 item 84; Leilão 6, item 25).

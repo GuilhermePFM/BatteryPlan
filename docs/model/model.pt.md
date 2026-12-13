@@ -309,10 +309,10 @@ horizonte.
 ### Um programa por horizonte
 
 O caso merchant é um **programa linear**. O caso de teste (1 MW entregue, 4 h, RTE
-85%, 0,001%/ciclo, 670 dias) resolve em cerca de 2,3 s e 245 MB pelo PuLP, contra
-o limite de 600 s da Lambda do solver, com as configurações padrão do HiGHS.
-Uma janela móvel de 24+24 h ficou a 0,03–0,12% desse valor, então não economiza
-nada que justifique a complexidade.
+85%, 0,001%/ciclo, 670 dias) resolve em cerca de 2 s pelo PuLP, contra o limite
+de 600 s da Lambda do solver, com as configurações padrão do HiGHS. Uma janela
+móvel de 24+24 h ficou a 0,03–0,12% desse valor quando foi medida, antes de seu
+código ser removido, então não economiza nada que justifique a complexidade.
 
 ### O caso contratado: relaxação primeiro
 
@@ -325,11 +325,12 @@ solução é ótima para o MILP.** Definir $z_t = 1$ exatamente onde $d_t > 0$ a
 viável, e um ponto viável que atinge um limite superior é ótimo. O branch and
 bound é então dispensado.
 
-Caso contrário, o MILP é resolvido. Dois ciclos completos em potência plena levam
-$2E/\overline{D}$ horas, então espera-se que o limite atue principalmente em
-baterias de mais de 6 h. Nos dados da CCEE ele não atuou em nenhuma de 28
-configurações de 4 a 24 h, e com as binárias forçadas em todos os dias a resolução
-mais lenta levou 57,8 s ([`solve.md`](../solve.md#the-12-h-limit)).
+Caso contrário, o MILP é resolvido. Dois ciclos contratuais entregam no máximo
+$8P$ MWh, o que leva 8 h em potência plena qualquer que seja a duração da bateria,
+então o limite só pode atuar quando um plano espalha essa energia por horas em
+potência parcial. Nos dados da CCEE ele não atuou em nenhuma de 28 configurações
+de 4 a 24 h, e com as binárias forçadas em todos os dias a resolução mais lenta
+levou menos de um minuto ([`solve.md`](../solve.md#the-12-h-limit)).
 
 ### Escolha do submercado
 
@@ -354,7 +355,7 @@ Um único programa enxerga o horizonte inteiro, inclusive os dias que um operado
 ainda não conheceria. Mesmo uma janela móvel de 24+24 h enxerga amanhã ao decidir
 hoje. Um **backtest 24+0** decide então cada dia sem ver o seguinte. A razão entre
 essa receita e o valor com previsão perfeita define o **fator de captura** $\phi$
-da §8, mostrado com sua sensibilidade. Em 4 h ele vai de 0,965 a 0,980, conforme o
+da §8, mostrado com sua sensibilidade. Em 4 h ele vai de 0,965 a 0,981, conforme o
 submercado ([`solve.md`](../solve.md#capture-factor-240-backtest)). Ele ainda é um
 limite superior, pois o backtest vê por inteiro os preços de cada dia.
 
@@ -427,8 +428,8 @@ $$
 
 ### 8.3 Receita-base a partir do despacho
 
-O solver enxerga 670 dias. 305 dias do calendário ocorrem em 2025 e em 2026, e 60
-em apenas um deles, então uma soma simples daria peso excessivo a parte do ano. A
+Uma execução cobre de 365 a 731 dias. Nos 670 dias do PLD incluído, 305 dias do
+calendário ocorrem em 2025 e em 2026, e 60 em apenas um deles, então uma soma simples daria peso excessivo a parte do ano. A
 base anual dá **o mesmo peso a cada mês do calendário**. Com $v_\delta$ o valor do
 dia $\delta$ atualizado para a base de maio de 2026 pelo índice IPCA $I$,
 $\mathcal{D}_m$ os dias observados no mês $m$ do calendário, e $D_m$ seus dias em
