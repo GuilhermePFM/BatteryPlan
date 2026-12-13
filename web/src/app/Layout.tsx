@@ -67,9 +67,7 @@ export function Layout() {
             <span className="brand-name">{t.layout.brand}</span>
           </Link>
           <nav className="nav" aria-label={t.layout.mainNav}>
-            <NavLink to="/" end className="hide-sm">
-              {t.layout.results}
-            </NavLink>
+            <NavLink to="/results">{t.layout.results}</NavLink>
             <NavLink to="/run">{t.layout.run}</NavLink>
             <NavLink to="/methodology">{t.layout.method}</NavLink>
           </nav>

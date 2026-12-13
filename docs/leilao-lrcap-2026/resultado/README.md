@@ -19,7 +19,8 @@ The script checks the row count and every summed column against the "Total Geral
 footer of each PDF before writing. It also writes
 `web/src/finance/lrcap-winners.json`, the P10, median and P90 per product of the
 paid fixed revenue and of the declared investment per contracted MW, which the
-investment form offers as references.
+investment form offers as references, and `web/src/auction/lrcap-2026.json`, the
+per-project list the results page shows.
 
 - `bid_brl_mw_year` is CCEE's `Pdisp`, the **classification price** after the
   locational parameter `beta`. The fixed revenue actually paid is

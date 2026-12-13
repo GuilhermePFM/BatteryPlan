@@ -3,7 +3,8 @@
 # dependencies = ["pdfplumber>=0.11"]
 # ///
 """Rebuild ``docs/leilao-lrcap-2026/resultado/winners.csv`` from the CCEE seller summaries,
-and the winners' reference cases in ``web/src/finance/lrcap-winners.json``.
+the winners' reference cases in ``web/src/finance/lrcap-winners.json`` and the list the
+results page shows in ``web/src/auction/lrcap-2026.json``.
 
 Run with ``uv run scripts/build_lrcap_result_csv.py``. The PDFs are CCEE's
 "resumo por vendedor" of the two sessions, saved from the browser because the
@@ -26,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "docs" / "leilao-lrcap-2026" / "resultado"
 OUTPUT = FOLDER / "winners.csv"
 WEB_SUMMARY = ROOT / "web" / "src" / "finance" / "lrcap-winners.json"
+WEB_LIST = ROOT / "web" / "src" / "auction" / "lrcap-2026.json"
 TYPO_REVENUE = Decimal(1000)
 
 # CCEE numbers the sessions 6th and 7th LRCAP; ANEEL calls them Leilão 5/2026 and 6/2026.
@@ -202,6 +204,31 @@ def winners(records: list[dict[str, str]]) -> dict[str, object]:
     return summary
 
 
+def listing(records: list[dict[str, str]]) -> list[dict[str, object]]:
+    """One entry per winner, with only the columns the results page shows."""
+
+    def value(r: dict[str, str], column: str) -> float:
+        return float(Decimal(r[column]))
+
+    return [
+        {
+            "product": r["product"],
+            "seller": r["seller"],
+            "project": r["project"],
+            "code": r["code"],
+            "submarket": r["submarket"],
+            "uf": r["uf"],
+            "installedMw": value(r, "installed_mw"),
+            "contractedMw": value(r, "contracted_mw"),
+            "investment": value(r, "investment_brl"),
+            "bid": value(r, "bid_brl_mw_year"),
+            "beta": value(r, "beta"),
+            "fixedRevenue": value(r, "fixed_revenue_brl_year"),
+        }
+        for r in records
+    ]
+
+
 def main() -> None:
     records = [row for name, *meta in SESSIONS for row in parse(FOLDER / name, *meta)]
     with OUTPUT.open("w", newline="", encoding="utf-8") as handle:
@@ -211,6 +238,9 @@ def main() -> None:
     print(f"{OUTPUT.relative_to(ROOT)}: {len(records)} rows")
     WEB_SUMMARY.write_text(json.dumps(winners(records), indent=2) + "\n", encoding="utf-8")
     print(f"{WEB_SUMMARY.relative_to(ROOT)}: written")
+    WEB_LIST.parent.mkdir(exist_ok=True)
+    WEB_LIST.write_text(json.dumps(listing(records), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{WEB_LIST.relative_to(ROOT)}: written")
 
 
 if __name__ == "__main__":

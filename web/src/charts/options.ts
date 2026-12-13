@@ -399,6 +399,59 @@ export function cashFlowChart(flows: YearFlow[], capex: number, p: Palette): Cha
   };
 }
 
+// -- auction ----------------------------------------------------------------
+
+export interface WinnerPoint {
+  product: "A" | "B";
+  project: string;
+  seller: string;
+  submarket: string;
+  capexPerMw: number;
+  paidPerMw: number;
+}
+
+/** Each winner's paid price against its declared capex, both per contracted MW, with the reference case ringed. */
+export function winnersScatter(points: WinnerPoint[], reference: { capexPerMw: number; paidPerMw: number }, p: Palette): ChartOption {
+  const t = messages().charts;
+  const style = { A: { color: p.ink, symbol: "circle" }, B: { color: p.muted, symbol: "diamond" } };
+  const products = ["A", "B"] as const;
+  return {
+    ...base(p, { top: 40, right: 32, bottom: 28 }),
+    legend: legend(p, { data: [t.product("A"), t.product("B"), t.reference], icon: undefined, itemWidth: 10, itemHeight: 10 }),
+    tooltip: {
+      ...base(p).tooltip,
+      trigger: "item",
+      formatter: (item: { data: { point?: WinnerPoint; value: number[] } }) => {
+        const w = item.data.point;
+        const values = `${t.capexPerMw} ${brl(item.data.value[0])}<br/>${t.paidPerMw} ${brl(item.data.value[1])}`;
+        return w ? `<b>${w.project}</b><br/>${w.seller}<br/>${t.product(w.product)}, ${w.submarket}<br/>${values}` : `<b>${t.reference}</b><br/>${values}`;
+      },
+    },
+    xAxis: axis(p, { type: "value", scale: true, name: t.capexAxis, nameLocation: "middle", nameGap: 28, axisLabel: { ...moneyAxis(p), hideOverlap: true } }),
+    yAxis: axis(p, { type: "value", scale: true, name: t.paidAxis, nameGap: 12, axisLabel: { ...moneyAxis(p), hideOverlap: true } }),
+    series: [
+      ...products.map((product) => ({
+        name: t.product(product),
+        type: "scatter",
+        symbol: style[product].symbol,
+        symbolSize: 9,
+        itemStyle: { color: style[product].color, opacity: 0.8, borderColor: p.surface, borderWidth: 1.5 },
+        emphasis: { scale: 1.4, itemStyle: { opacity: 1 } },
+        data: points.filter((w) => w.product === product).map((w) => ({ value: [w.capexPerMw, w.paidPerMw], point: w })),
+      })),
+      {
+        name: t.reference,
+        type: "scatter",
+        symbol: "circle",
+        symbolSize: 14,
+        z: 3,
+        itemStyle: { color: "transparent", borderColor: p.discharge, borderWidth: 2.5 },
+        data: [{ value: [reference.capexPerMw, reference.paidPerMw] }],
+      },
+    ],
+  };
+}
+
 /** Every chart builder of a result, for the tests to run over a payload. */
 export const ALL_BUILDERS: ((r: Result, p: Palette) => ChartOption)[] = [
   cumulativeValue,

@@ -6,6 +6,7 @@ import { Disclaimer } from "../pages/Disclaimer";
 import { Home } from "../pages/Home";
 import { NotFound } from "../pages/NotFound";
 import { Privacy } from "../pages/Privacy";
+import { Results } from "../pages/Results";
 import { Run } from "../pages/Run";
 import { RunStatus } from "../pages/RunStatus";
 import { Layout } from "./Layout";
@@ -18,6 +19,7 @@ export const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: "/", element: <Home /> },
+      { path: "/results", element: <Results /> },
       { path: "/run", element: <Run /> },
       { path: "/runs/:id", element: <RunStatus /> },
       { path: "/methodology", element: <Methodology /> },
