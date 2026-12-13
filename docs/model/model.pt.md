@@ -401,6 +401,17 @@ esclarecimentos do Leilão 5, item 20). Os documentos não o chamam de referênc
 investimento. Ele pode ser oferecido como **ponto de partida para $K$**,
 identificado como premissa.
 
+O resultado provisório do leilão (CCEE, 2 e 4 de dezembro de 2026) dá referências
+de mercado para os dois. A receita fixa que a CCEE informa por projeto é o seu
+preço de classificação dividido pelo parâmetro locacional $\beta$, então $RF_0$ é
+a receita fixa dividida pela potência contratada, e não o preço de classificação.
+Cada vencedor também declarou um investimento; dividido pela potência
+contratada, ele inclui o sobredimensionamento que todos os vencedores fizeram. O
+formulário começa na mediana de $RF_0$ e na mediana do investimento por MW
+contratado dos vencedores, e oferece como alternativas o P10 e o P90 do
+investimento e o preço inicial com a base do Edital
+(`docs/leilao-lrcap-2026/resultado`). O investimento é declarado, não auditado.
+
 ### 8.2 Linha do tempo e indexação
 
 Os anos contratuais $k = 1, \dots, 15$ vão de agosto a julho. O suprimento começa

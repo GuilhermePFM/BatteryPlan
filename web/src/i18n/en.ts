@@ -1,6 +1,8 @@
 // Every text of the site, in English: the shape pt.ts must match. Units are
 // written the same way in both languages. <x>...</x> marks a piece that
 // <Rich> renders as a link or a number.
+import type { Reference } from "../finance/defaults";
+
 export const en = {
   meta: {
     title: "BatteryPlan: is this battery worth buying in Brazil?",
@@ -266,8 +268,8 @@ export const en = {
       ipca: { label: "IPCA", unit: "% / year", help: "Indexes the fixed revenue, opex, replacement and the PLD." },
       discountRate: { label: "Nominal discount rate", unit: "% / year", help: "Your hurdle rate or WACC." },
       realPldGrowth: { label: "Real PLD growth", unit: "% / year", help: "Above IPCA. Applies to merchant revenue and to the reimbursement." },
-      bid: { label: "Fixed revenue bid", unit: "BRL / MW-year", help: "At the May 2026 base. Starts at the product's opening price (item 10.5.1)." },
-      capexPerMw: { label: "Capex", unit: "BRL / MW", help: "In BRL of the month the model was run, indexed by IPCA to the payment in August 2028. Starts at the BRL 6.0 million per MW of Edital item 11.8.2.6.2, which is a net-worth test base and not a cost reference." },
+      bid: { label: "Fixed revenue bid", unit: "BRL / MW-year", help: "The fixed revenue paid, at the May 2026 base: the auction's classification price over the locational parameter β. Starts at the median the auction winners are paid." },
+      capexPerMw: { label: "Capex", unit: "BRL / MW", help: "In BRL of the month the model was run, indexed by IPCA to the payment in August 2028. Starts at the median investment the auction winners declared per contracted MW, overbuild included. Declared, not audited." },
       opexPerMw: { label: "Fixed opex", unit: "BRL / MW-year", help: "At the May 2026 base." },
       replacementShare: { label: "Replacement cost", unit: "% of capex", help: "The whole volume, as a share of the capex paid in August 2028, indexed by IPCA from then. The contracted case pays only for the share it adds." },
       calendarFade: { label: "Calendar fade", unit: "% / year", help: "Capacity lost with time, on top of cycling." },
@@ -312,6 +314,14 @@ export const en = {
     keepValid: "The figures keep the last valid inputs until the highlighted fields are fixed.",
     auctionProduct: "Auction product",
     product: (p: string) => `Product ${p}`,
+    reference: "Bid and capex reference",
+    referenceLabel: { opening: "Opening price", p10: "Winners, low capex", p50: "Winners, median", p90: "Winners, high capex" } as Record<Reference, string>,
+    referenceTitle: {
+      opening: "The product's opening price and the BRL 6.0 million per MW of Edital item 11.8.2.6.2",
+      p10: "The winners' median paid price and the P10 of their declared investment per contracted MW",
+      p50: "The winners' median paid price and median declared investment per contracted MW",
+      p90: "The winners' median paid price and the P90 of their declared investment per contracted MW",
+    } as Record<Reference, string>,
     revenueBasis: "Revenue basis",
     balancedYear: "Balanced year",
     last12: "Last 12 months",

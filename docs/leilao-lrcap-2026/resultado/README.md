@@ -16,7 +16,10 @@ CCEE numbers the sessions as the 6th and 7th LRCAP; ANEEL calls them Leilão
 
 One row per winning project, rebuilt with `uv run scripts/build_lrcap_result_csv.py`.
 The script checks the row count and every summed column against the "Total Geral"
-footer of each PDF before writing.
+footer of each PDF before writing. It also writes
+`web/src/finance/lrcap-winners.json`, the P10, median and P90 per product of the
+paid fixed revenue and of the declared investment per contracted MW, which the
+investment form offers as references.
 
 - `bid_brl_mw_year` is CCEE's `Pdisp`, the **classification price** after the
   locational parameter `beta`. The fixed revenue actually paid is

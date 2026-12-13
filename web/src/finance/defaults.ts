@@ -4,6 +4,7 @@
 import type { Submarket } from "../contracts/types";
 import { intlLocale, messages } from "../i18n";
 import { isDecimal, looksGrouped, toNumber } from "../lib/decimal";
+import winners from "./lrcap-winners.json";
 import { capexIndexYears, type FinanceInputs } from "./model";
 
 export type Product = "A" | "B";
@@ -15,6 +16,32 @@ export const OPENING_PRICE: Record<Product, number> = { A: 1_760_000, B: 1_580_0
 
 /** Edital item 11.8.2.6.2: the base of the consortium net-worth test, offered as a starting point only. */
 export const CAPEX_REFERENCE_PER_MW = 6_000_000;
+
+/**
+ * Where the bid and capex start. "opening" is the opening price with the Edital
+ * capex base; the others are the auction winners' median paid price with the
+ * P10, median or P90 of their declared investment per contracted MW
+ * (docs/leilao-lrcap-2026/resultado). Revenue barely varies among winners, capex does.
+ */
+export type Reference = "opening" | "p10" | "p50" | "p90";
+export const REFERENCES: Reference[] = ["opening", "p10", "p50", "p90"];
+export const DEFAULT_REFERENCE: Reference = "p50";
+
+export function referenceValues(product: Product, reference: Reference): { bid: string; capexPerMw: string } {
+  if (reference === "opening") return { bid: String(OPENING_PRICE[product]), capexPerMw: String(CAPEX_REFERENCE_PER_MW) };
+  const won = winners[product];
+  return { bid: String(won.fixedRevenue.p50), capexPerMw: String(won.capexPerMw[reference]) };
+}
+
+/** The reference a form still matches, or null once the bid or capex was edited. */
+export function matchingReference(form: FinanceForm, product: Product): Reference | null {
+  return (
+    REFERENCES.find((reference) => {
+      const values = referenceValues(product, reference);
+      return form.bid.trim() === values.bid && form.capexPerMw.trim() === values.capexPerMw;
+    }) ?? null
+  );
+}
 
 /** The month the bundled scenario was run, the price date of its capex. */
 export const BUNDLED_RUN_MONTH = "2026-11";
@@ -114,11 +141,10 @@ export const TAX_FIELDS = TAX_BOUNDS.map((spec) => localized(spec));
 
 export const FINANCE_FIELDS = [...MACRO_FIELDS, ...INVESTMENT_FIELDS, ...TAX_FIELDS];
 
-/** Every default except the bid and the capex reference is an assumption with no market source. */
-export function defaultForm(product: Product = "A"): FinanceForm {
+/** Every default except the bid and the capex is an assumption with no market source. */
+export function defaultForm(product: Product = "A", reference: Reference = DEFAULT_REFERENCE): FinanceForm {
   return {
-    bid: String(OPENING_PRICE[product]),
-    capexPerMw: String(CAPEX_REFERENCE_PER_MW),
+    ...referenceValues(product, reference),
     opexPerMw: "120000",
     ipca: "4.5",
     discountRate: "12",

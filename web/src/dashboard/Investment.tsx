@@ -11,7 +11,10 @@ import {
   defaultForm,
   INVESTMENT_FIELDS,
   MACRO_FIELDS,
+  matchingReference,
   OPENING_PRICE,
+  referenceValues,
+  REFERENCES,
   TAX_FIELDS,
   toInputs,
   validateForm,
@@ -19,6 +22,7 @@ import {
   type FinanceField,
   type FinanceForm,
   type Product,
+  type Reference,
   type RevenueBasis,
 } from "../finance/defaults";
 import { evaluateContracted, evaluateMerchant, realDiscountRate, type FinanceInputs } from "../finance/model";
@@ -137,10 +141,16 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
     if (Object.keys(validateForm(next)).length === 0) setApplied(next);
   }
 
+  const reference = matchingReference(form, product);
+
   function chooseProduct(next: Product) {
-    // A bid still at the old opening price follows the product.
-    if (form.bid.trim() === String(OPENING_PRICE[product])) update({ ...form, bid: String(OPENING_PRICE[next]) });
+    // A bid and capex still at a reference follow the product.
+    if (reference) update({ ...form, ...referenceValues(next, reference) });
     setProduct(next);
+  }
+
+  function chooseReference(next: Reference) {
+    update({ ...form, ...referenceValues(product, next) });
   }
 
   const { inputs, captureOverride } = useMemo(() => toInputs(applied, result.battery.power_mw, runMonth), [applied, result.battery.power_mw, runMonth]);
@@ -230,6 +240,13 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
             {(["A", "B"] as Product[]).map((p) => (
               <button key={p} type="button" aria-pressed={product === p} title={all.finance.products[p]} onClick={() => chooseProduct(p)}>
                 {t.product(p)}
+              </button>
+            ))}
+          </div>
+          <div className="segmented" role="group" aria-label={t.reference}>
+            {REFERENCES.map((r) => (
+              <button key={r} type="button" aria-pressed={reference === r} title={t.referenceTitle[r]} onClick={() => chooseReference(r)}>
+                {t.referenceLabel[r]}
               </button>
             ))}
           </div>

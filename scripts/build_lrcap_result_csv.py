@@ -2,7 +2,8 @@
 # requires-python = ">=3.12"
 # dependencies = ["pdfplumber>=0.11"]
 # ///
-"""Rebuild ``docs/leilao-lrcap-2026/resultado/winners.csv`` from the CCEE seller summaries.
+"""Rebuild ``docs/leilao-lrcap-2026/resultado/winners.csv`` from the CCEE seller summaries,
+and the winners' reference cases in ``web/src/finance/lrcap-winners.json``.
 
 Run with ``uv run scripts/build_lrcap_result_csv.py``. The PDFs are CCEE's
 "resumo por vendedor" of the two sessions, saved from the browser because the
@@ -13,15 +14,19 @@ CCEE site refuses scripted downloads. Every column total is checked against the
 from __future__ import annotations
 
 import csv
+import json
 import re
+import statistics
 from decimal import Decimal
 from pathlib import Path
 
-import pdfplumber
+import pdfplumber  # type: ignore[import-not-found]
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "docs" / "leilao-lrcap-2026" / "resultado"
 OUTPUT = FOLDER / "winners.csv"
+WEB_SUMMARY = ROOT / "web" / "src" / "finance" / "lrcap-winners.json"
+TYPO_REVENUE = Decimal(1000)
 
 # CCEE numbers the sessions 6th and 7th LRCAP; ANEEL calls them Leilão 5/2026 and 6/2026.
 SESSIONS = [
@@ -97,10 +102,17 @@ def footer_values(footer: str) -> dict[str, Decimal]:
     for i, line in enumerate(lines):
         for label in ("Potência Instalada (MW):", "Potência Injetada (MW):"):
             if label in line:
-                found[label] = number(re.search(re.escape(label) + " (" + AMOUNT + ")", line).group(1))  # type: ignore[union-attr]
+                match = re.search(re.escape(label) + " (" + AMOUNT + ")", line)
+                assert match, (label, line)
+                found[label] = number(match.group(1))
                 values = [number(v) for v in re.findall(AMOUNT, lines[i + 1])]
                 if label.startswith("Potência Instalada"):
-                    names = ["Preço Médio (R$/MW.ano):", "Maior Preço", "Receita Total (R$):", "Investimento (R$):"]
+                    names = [
+                        "Preço Médio (R$/MW.ano):",
+                        "Maior Preço",
+                        "Receita Total (R$):",
+                        "Investimento (R$):",
+                    ]
                 else:
                     names = ["Receita Fixa (R$/ano):", "Disp. Pot. Contratada (MW):"]
                 assert len(values) == len(names), (label, lines[i + 1])
@@ -146,12 +158,48 @@ def check(name: str, records: list[dict[str, str]], footer: str) -> None:
     assert len(records) == count, f"{name}: {len(records)} rows, footer says {count}"
     for label, column in FOOTER_SUMS.items():
         total = sum(Decimal(r[column]) for r in records)
-        assert abs(total - expected[label]) < Decimal("0.05"), f"{name}: {column} sums {total}, footer {expected[label]}"
+        assert abs(total - expected[label]) < Decimal("0.05"), (
+            f"{name}: {column} sums {total}, footer {expected[label]}"
+        )
     # The fixed revenue is the bid over the locational parameter beta, on the contracted power.
     for r in records:
         implied = Decimal(r["bid_brl_mw_year"]) * Decimal(r["contracted_mw"]) / Decimal(r["beta"])
         assert abs(implied - Decimal(r["fixed_revenue_brl_year"])) <= Decimal("1.0"), r
     print(f"{name}: {len(records)} rows, totals match the footer")
+
+
+def percentiles(values: list[Decimal], step: int) -> dict[str, int]:
+    """P10, P50 and P90 by linear interpolation, rounded to a multiple of ``step``."""
+    p10, *_, p90 = statistics.quantiles(values, n=10, method="inclusive")
+    return {
+        key: int(round(value / step) * step)
+        for key, value in (("p10", p10), ("p50", statistics.median(values)), ("p90", p90))
+    }
+
+
+def winners(records: list[dict[str, str]]) -> dict[str, object]:
+    """The per-product reference cases the web form offers (model.md §8.1)."""
+    # Íons de Pirapora 01 bid BRL 0.03/MW-year, reported as a typing error.
+    kept = [r for r in records if Decimal(r["fixed_revenue_brl_year"]) > TYPO_REVENUE]
+    summary: dict[str, object] = {
+        "source": str(OUTPUT.relative_to(ROOT)),
+        "excluded": [r["code"] for r in records if r not in kept],
+    }
+    for product in ("A", "B"):
+        rows = [r for r in kept if r["product"] == product]
+        summary[product] = {
+            "projects": len(rows),
+            # The paid price at the May 2026 base: the fixed revenue over the contracted power.
+            "fixedRevenue": percentiles(
+                [Decimal(r["fixed_revenue_brl_year"]) / Decimal(r["contracted_mw"]) for r in rows],
+                1,
+            ),
+            # Declared investment per contracted MW, so the overbuild is inside it.
+            "capexPerMw": percentiles(
+                [Decimal(r["investment_brl"]) / Decimal(r["contracted_mw"]) for r in rows], 10_000
+            ),
+        }
+    return summary
 
 
 def main() -> None:
@@ -161,6 +209,8 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(records)
     print(f"{OUTPUT.relative_to(ROOT)}: {len(records)} rows")
+    WEB_SUMMARY.write_text(json.dumps(winners(records), indent=2) + "\n", encoding="utf-8")
+    print(f"{WEB_SUMMARY.relative_to(ROOT)}: written")
 
 
 if __name__ == "__main__":
