@@ -1,0 +1,32 @@
+{
+  "source": "docs/leilao-lrcap-2026/resultado/winners.csv",
+  "excluded": [
+    "SAE.AU.MG.078344-7.01"
+  ],
+  "A": {
+    "projects": 69,
+    "fixedRevenue": {
+      "p10": 822886,
+      "p50": 914203,
+      "p90": 917435
+    },
+    "capexPerMw": {
+      "p10": 4880000,
+      "p50": 6070000,
+      "p90": 11340000
+    }
+  },
+  "B": {
+    "projects": 23,
+    "fixedRevenue": {
+      "p10": 782651,
+      "p50": 850000,
+      "p90": 852691
+    },
+    "capexPerMw": {
+      "p10": 4970000,
+      "p50": 5450000,
+      "p90": 9450000
+    }
+  }
+}

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import resultExample from "../../../contracts/examples/v2/result.example.json";
 import { isCurrentRecord, type Result } from "../contracts/types";
-import { defaultForm, measuredCapture, OPENING_PRICE, replacementYears, toInputs, validateForm } from "./defaults";
+import { defaultForm, matchingReference, measuredCapture, OPENING_PRICE, referenceValues, replacementYears, toInputs, validateForm } from "./defaults";
 import { baseRevenue, evaluateMerchant } from "./model";
 import { evaluatePortfolio, merchantBase, sensitivity } from "./portfolio";
 
@@ -12,11 +12,31 @@ const { inputs } = toInputs(defaultForm(), example.battery.power_mw);
 const options = { captureOverride: null, basis: "balanced" as const };
 
 describe("the default inputs", () => {
-  it("are valid and use the official opening prices", () => {
+  it("are valid and start at the auction winners' median", () => {
     expect(validateForm(defaultForm())).toEqual({});
-    expect(OPENING_PRICE).toEqual({ A: 1_760_000, B: 1_580_000 });
-    expect(defaultForm("B").bid).toBe("1580000");
+    expect(defaultForm("A")).toMatchObject({ bid: "914203", capexPerMw: "6070000" });
+    expect(defaultForm("B")).toMatchObject({ bid: "850000", capexPerMw: "5450000" });
     expect(defaultForm().realPldGrowth).toBe("0");
+  });
+
+  it("offer the official opening prices as a reference", () => {
+    expect(OPENING_PRICE).toEqual({ A: 1_760_000, B: 1_580_000 });
+    expect(defaultForm("B", "opening")).toMatchObject({ bid: "1580000", capexPerMw: "6000000" });
+  });
+
+  it("vary only the capex between the winners' references", () => {
+    for (const product of ["A", "B"] as const) {
+      const [low, mid, high] = (["p10", "p50", "p90"] as const).map((r) => referenceValues(product, r));
+      expect(new Set([low.bid, mid.bid, high.bid]).size).toBe(1);
+      expect(Number(low.capexPerMw)).toBeLessThan(Number(mid.capexPerMw));
+      expect(Number(mid.capexPerMw)).toBeLessThan(Number(high.capexPerMw));
+    }
+  });
+
+  it("recognise a form still at a reference, and lose it once edited", () => {
+    expect(matchingReference(defaultForm("B", "p90"), "B")).toBe("p90");
+    expect(matchingReference(defaultForm("B", "p90"), "A")).toBeNull();
+    expect(matchingReference({ ...defaultForm(), capexPerMw: "5000000" }, "A")).toBeNull();
   });
 
   it("rejects a negative discount rate, where NPV is no longer monotonic in capex", () => {

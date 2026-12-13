@@ -398,6 +398,16 @@ net-worth test (10% of it, BRL 600,000 per MW, per the clarifications of Leilão
 5, item 20). The documents do not name it an investment reference. It may be
 offered as a **starting point for $K$**, labelled as an assumption.
 
+The provisional result of the auction (CCEE, 2 and 4 December 2026) gives market
+references for both. The fixed revenue CCEE reports per project is its
+classification price over the locational parameter $\beta$, so $RF_0$ is the
+fixed revenue over the contracted power, not the classification price. Each
+winner also declared an investment; divided by the contracted power, it includes
+the overbuild every winner made. The form starts at the winners' median $RF_0$
+and median investment per contracted MW, and offers their P10 and P90 investment
+and the opening price with the Edital base as alternatives
+(`docs/leilao-lrcap-2026/resultado`). The investment is declared, not audited.
+
 ### 8.2 Timeline and indexation
 
 Contract years $k = 1, \dots, 15$ run from August to July. Supply starts on
