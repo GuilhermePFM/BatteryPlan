@@ -1,4 +1,4 @@
-# BatteryPlan web
+# BESS Feasibility web
 
 The site: React 19 + Vite + TypeScript, pnpm, react-router, ECharts, KaTeX, oidc-client-ts.
 

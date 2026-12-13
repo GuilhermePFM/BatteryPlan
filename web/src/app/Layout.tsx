@@ -64,7 +64,7 @@ export function Layout() {
               <span />
               <span />
             </span>
-            <span className="brand-name">BatteryPlan</span>
+            <span className="brand-name">{t.layout.brand}</span>
           </Link>
           <nav className="nav" aria-label={t.layout.mainNav}>
             <NavLink to="/" end className="hide-sm">

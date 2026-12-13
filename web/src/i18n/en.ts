@@ -3,7 +3,7 @@
 // <Rich> renders as a link or a number.
 export const en = {
   meta: {
-    title: "BatteryPlan: is this battery worth buying in Brazil?",
+    title: "BESS Feasibility: is this battery worth buying in Brazil?",
     description: "Value a battery in Brazil's hourly PLD market: four submarkets, a capacity contract against merchant arbitrage, and NPV, IRR and payback in BRL. See the results, and run your own.",
   },
   common: {
@@ -19,13 +19,14 @@ export const en = {
     signIn: "Sign in",
     signInDev: "Sign in (dev)",
     skip: "Skip to content",
-    home: "BatteryPlan, home",
+    brand: "BESS Feasibility",
+    home: "BESS Feasibility, home",
     mainNav: "Main",
     results: "Results",
     run: "Run",
     method: "Method",
     mock: "Mock API: runs are simulated in this tab and nothing leaves the browser.",
-    footer: "BatteryPlan, by Guilherme Machado. Prices are the CCEE hourly PLD, January 2025 to November 2026.",
+    footer: "BESS Feasibility, by Guilherme Machado. Prices are the CCEE hourly PLD, January 2025 to November 2026.",
     footerNav: "Footer",
     source: "Source",
     privacy: "Privacy",
@@ -233,7 +234,7 @@ export const en = {
   },
   disclaimer: {
     title: "Disclaimer",
-    lede: "BatteryPlan is an educational and research tool. It does not provide financial, investment, legal, tax, regulatory or engineering advice.",
+    lede: "BESS Feasibility is an educational and research tool. It does not provide financial, investment, legal, tax, regulatory or engineering advice.",
     estimatesTitle: "Results are estimates",
     estimates: "The model simplifies the market and the battery's operation: it has limited price foresight, an idealised battery, and financial assumptions that you choose or that are set by default. See the <method>Methodology</method>. Past PLD prices do not guarantee future prices. Market rules, tariffs, charges and taxes change, and not all of them are in the model.",
     dataTitle: "Data may contain errors",

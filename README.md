@@ -1,7 +1,7 @@
-# BatteryPlan
+# BESS Feasibility (Viabilidade BESS)
 
 Is this battery worth buying, in which Brazilian submarket, and under which
-business model? BatteryPlan values a battery against the hourly PLD of Brazil's
+business model? It values a battery against the hourly PLD of Brazil's
 four submarkets, as a capacity contract and as a merchant asset, and serves it as
 a small serverless web app: size the battery, change the financial assumptions
 and see NPV, IRR and payback move instantly.
