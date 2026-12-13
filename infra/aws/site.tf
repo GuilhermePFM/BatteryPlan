@@ -76,7 +76,7 @@ resource "aws_cloudfront_origin_access_control" "api" {
 resource "aws_cloudfront_function" "spa_rewrite" {
   name    = "${var.project}-spa-rewrite"
   runtime = "cloudfront-js-2.0"
-  comment = "Client-side routes to /index.html"
+  comment = "Refuses AI agents; client-side routes to /index.html"
   publish = true
   code    = file("${path.module}/functions/spa-rewrite.js")
 }
@@ -161,6 +161,12 @@ resource "aws_cloudfront_distribution" "site" {
     compress                 = true
     cache_policy_id          = data.aws_cloudfront_cache_policy.disabled.id
     origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+
+    # Only to refuse AI agents: the function leaves /api/ paths as they are.
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.spa_rewrite.arn
+    }
   }
 
   restrictions {
