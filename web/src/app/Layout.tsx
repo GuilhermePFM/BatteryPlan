@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-rou
 import { useAuth } from "../auth/AuthProvider";
 import { DevSignIn } from "../auth/DevSignIn";
 import { LOCALES, useI18n } from "../i18n";
+import { Rich } from "../i18n/Rich";
 import { apiMock, contactEmail, repoUrl } from "../lib/config";
 
 function Account() {
@@ -99,6 +100,9 @@ export function Layout() {
             <Link to="/privacy">{t.layout.privacy}</Link>
             <a href={`mailto:${contactEmail}`}>{t.layout.contact}</a>
           </nav>
+          <p className="footer-disclaimer">
+            <Rich text={t.layout.disclaimer} tags={{ link: (text) => <Link to="/disclaimer">{text}</Link> }} />
+          </p>
         </div>
       </footer>
       <DevSignIn />
