@@ -239,7 +239,8 @@ def main() -> None:
     WEB_SUMMARY.write_text(json.dumps(winners(records), indent=2) + "\n", encoding="utf-8")
     print(f"{WEB_SUMMARY.relative_to(ROOT)}: written")
     WEB_LIST.parent.mkdir(exist_ok=True)
-    WEB_LIST.write_text(json.dumps(listing(records), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    web_list = json.dumps(listing(records), ensure_ascii=False, indent=1)
+    WEB_LIST.write_text(web_list + "\n", encoding="utf-8")
     print(f"{WEB_LIST.relative_to(ROOT)}: written")
 
 
