@@ -70,6 +70,9 @@ export function Layout() {
             <NavLink to="/results">{t.layout.results}</NavLink>
             <NavLink to="/run">{t.layout.run}</NavLink>
             <NavLink to="/methodology">{t.layout.method}</NavLink>
+            <NavLink to="/architecture" className="nav-wide">
+              {t.layout.architecture}
+            </NavLink>
           </nav>
           <div className="header-actions">
             <Account />
@@ -95,6 +98,7 @@ export function Layout() {
               <GithubLogo size={15} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 4 }} />
               {t.layout.source}
             </a>
+            <Link to="/architecture">{t.layout.architecture}</Link>
             <Link to="/privacy">{t.layout.privacy}</Link>
             <a href={`mailto:${contactEmail}`}>{t.layout.contact}</a>
           </nav>
