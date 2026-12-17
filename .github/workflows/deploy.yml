@@ -12,7 +12,9 @@ on:
 permissions:
   contents: read
 
-# One deploy at a time, never cancelled half-way through an apply.
+# One deploy at a time, never cancelled half-way through an apply. GitHub keeps
+# only the newest pending run in the group, and a running deploy that a newer
+# one is waiting behind cancels itself before it applies (apply, "superseded").
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -75,12 +77,28 @@ jobs:
     needs: [solver-image, api-zips]
     runs-on: ubuntu-latest
     permissions:
+      actions: write # cancels this run when a newer deploy is waiting
       contents: read
       id-token: write
     env:
       TF_IN_AUTOMATION: "1"
       TF_INPUT: "0"
     steps:
+      # The last point where stopping is safe: past here the run goes on to
+      # publish, so the stack and the SPA never come from different commits.
+      - name: superseded
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          newer=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?branch=main&per_page=20" \
+            --jq "[.workflow_runs[] | select(.run_number > $GITHUB_RUN_NUMBER and .status != \"completed\")] | length")
+          if [ "$newer" -gt 0 ]; then
+            echo "A newer deploy is waiting; cancelling this one." >> "$GITHUB_STEP_SUMMARY"
+            gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+            # The cancellation lands within seconds; never fall through to apply.
+            sleep 60
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
