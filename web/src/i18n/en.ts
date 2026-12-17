@@ -55,7 +55,7 @@ export const en = {
       text: "Change the battery, pick the bundled CCEE prices or upload your own PLD, and follow the solver live as it plans both cases.",
       cta: "Run a simulation",
     },
-    intro1: "A battery in Brazil can earn in two separate ways. Under a capacity contract (LRCAP) it is paid a fixed revenue, indexed by IPCA, and the ONS dispatches it: the PLD settlement belongs to the CONCAP, so arbitrage is no income. As a merchant asset it earns the difference between hours of the PLD and has no fixed revenue.",
+    intro1: "A battery in Brazil can operate in two different ways. Under a capacity contract (LRCAP) it is paid a fixed revenue, indexed by IPCA, and the ONS dispatches it: the PLD settlement belongs to the CONCAP, so arbitrage is no income. As a merchant asset it earns the difference between hours of the PLD and has no fixed revenue.",
     intro2: "The solver plans every hour of every submarket for both cases. The investment layer then turns those plans into cash flows, NPV, IRR, payback, the highest capex that still pays and the lowest bid that does. The <method>methodology</method> has the formulation, and you can <run>run your own battery</run>.",
   },
   results: {
