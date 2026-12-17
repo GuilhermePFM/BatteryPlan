@@ -4,7 +4,7 @@ import type { Messages } from "./en";
 
 export const pt: Messages = {
   meta: {
-    title: "Viabilidade BESS: vale a pena comprar esta bateria no Brasil?",
+    title: "Viabilidade BESS: vale a pena construir esta bateria no Brasil?",
     description: "Avalie uma bateria no mercado de PLD horário do Brasil: quatro submercados, contrato de capacidade contra arbitragem merchant, e VPL, TIR e payback em BRL. Veja os resultados e simule a sua.",
   },
   common: {
@@ -39,9 +39,9 @@ export const pt: Messages = {
   },
   home: {
     heroChart: "O PLD e a potência da bateria em uma semana representativa",
-    title: "Vale a pena comprar esta bateria no Brasil?",
+    title: "Vale a pena construir esta bateria no Brasil?",
     sub: "Onde instalar e se é melhor contratá-la no leilão de capacidade ou operá-la como merchant no PLD horário. Mude o caso financeiro e veja a resposta mudar na hora.",
-    readMethod: "Leia o método",
+    readMethod: "Metodologia",
     heroCaption: "O PLD e o que a bateria fez com ele",
     pathsLabel: "Por onde começar",
     resultsCard: {
@@ -90,11 +90,13 @@ export const pt: Messages = {
     session: (auction, date) => `Leilão ${auction}, ${date}`,
     projects: "Projetos",
     contracted: "MW contratados",
-    revenueYear: "Receita fixa / ano",
+    contractedTotal: "MW contratados (total)",
+    revenueYear: "Receita fixa total / ano",
     total: "Total",
+    totals: "Totais",
+    medians: "Medianas",
     medianPaid: "Pago mediano, por MW-ano",
     medianCapex: "Capex mediano, por MW",
-    medianNote: "As medianas deixam de fora um lance de R$ 0,03/MW-ano, noticiado como erro de digitação.",
     showList: (n) => `Ver os ${n} projetos`,
     listNote: "O lance é o Pdisp da CCEE, o preço de classificação após o beta; o preço pago é o lance dividido pelo beta, cerca de 11% acima com beta 0,90. A potência instalada supera a contratada em todos os projetos: os proponentes sobredimensionam.",
     productFilter: "Filtrar por produto",

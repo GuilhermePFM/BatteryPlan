@@ -11,6 +11,8 @@ import { brl, brlShort, day, num } from "../lib/format";
 import { capexPerMw, COLLECTED, isExcluded, paidPerMw, SESSIONS, SUBMARKETS, summarize, WINNERS, type ProductSummary, type Winner } from "./winners";
 
 const PRODUCTS: Product[] = ["A", "B"];
+/** Where the summary's median columns start, after the three totals. */
+const MEDIANS_FROM = 3;
 
 type SortKey = "project" | "contractedMw" | "installedMw" | "paid" | "bid" | "capex";
 const SORTERS: Record<SortKey, (w: Winner) => number | string> = {
@@ -153,12 +155,19 @@ export default function Winners() {
           <div className="table-scroll">
             <table className="data">
               <thead>
+                <tr className="groups">
+                  <th />
+                  <th colSpan={3}>{t.totals}</th>
+                  <th colSpan={2} className="group-start">
+                    {t.medians}
+                  </th>
+                </tr>
                 <tr>
                   <th>{t.product}</th>
                   <th>{t.projects}</th>
-                  <th>{t.contracted}</th>
+                  <th>{t.contractedTotal}</th>
                   <th>{t.revenueYear}</th>
-                  <th>{t.medianPaid}</th>
+                  <th className="group-start">{t.medianPaid}</th>
                   <th>{t.medianCapex}</th>
                 </tr>
               </thead>
@@ -170,22 +179,23 @@ export default function Winners() {
                       <span className="winner-seller">{t.session(SESSIONS[p].auction, day(SESSIONS[p].date))}</span>
                     </td>
                     {cells(summarize(p)).map((cell, i) => (
-                      <td key={i}>{cell}</td>
+                      <td key={i} className={i === MEDIANS_FROM ? "group-start" : undefined}>
+                        {cell}
+                      </td>
                     ))}
                   </tr>
                 ))}
                 <tr className="total">
                   <td>{t.total}</td>
                   {cells(total).map((cell, i) => (
-                    <td key={i}>{cell}</td>
+                    <td key={i} className={i === MEDIANS_FROM ? "group-start" : undefined}>
+                        {cell}
+                      </td>
                   ))}
                 </tr>
               </tbody>
             </table>
           </div>
-          <p className="fig-note" style={{ marginTop: 12 }}>
-            {t.medianNote}
-          </p>
         </div>
         <figure className="fig" style={{ margin: 0 }}>
           <div className="fig-head">
