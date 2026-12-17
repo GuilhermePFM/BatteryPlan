@@ -1,7 +1,7 @@
 // The LRCAP 2026 storage auction's winners: totals per product, paid price
 // against declared capex, and the full list. Loaded with its data on its own.
-import { CaretDown, CaretUp, Info } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import { CaretDown, CaretUp, Info, X } from "@phosphor-icons/react";
+import { useMemo, useRef, useState } from "react";
 import { Chart } from "../charts/Chart";
 import { winnersScatter } from "../charts/options";
 import { usePalette } from "../charts/theme";
@@ -136,6 +136,7 @@ function WinnersTable() {
 export default function Winners() {
   const { t: all } = useI18n();
   const t = all.winners;
+  const drawer = useRef<HTMLDialogElement>(null);
   const total = summarize(null);
   const cells = (s: ProductSummary) => [num(s.projects), num(s.contractedMw, 0), brlShort(s.fixedRevenue), s.medianPaid ? brl(s.medianPaid) : "", s.medianCapex ? brl(s.medianCapex) : ""];
   return (
@@ -208,13 +209,41 @@ export default function Winners() {
         </figure>
       </div>
 
-      <details className="winners-list">
-        <summary className="btn btn-secondary">{t.showList(WINNERS.length)}</summary>
-        <p className="fig-note" style={{ marginTop: 12 }}>
-          {t.listNote}
-        </p>
-        <WinnersTable />
-      </details>
+      <div className="winners-list">
+        <button type="button" className="btn btn-secondary" onClick={() => drawer.current?.showModal()}>
+          {t.showList(WINNERS.length)}
+        </button>
+      </div>
+      <dialog
+        ref={drawer}
+        className="drawer"
+        aria-labelledby="winners-list-title"
+        onClick={(e) => {
+          // A click on the dialog itself, not its content, landed on the backdrop.
+          if (e.target === e.currentTarget) e.currentTarget.close();
+        }}
+      >
+        <div className="drawer-head">
+          <h3 id="winners-list-title">{t.listTitle}</h3>
+          <button type="button" className="btn btn-quiet drawer-close" aria-label={t.closeList} onClick={() => drawer.current?.close()}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="drawer-body">
+          <p className="fig-note">{t.listNote}</p>
+          <dl className="product-legend" aria-label={t.productLegend}>
+            {PRODUCTS.map((p) => (
+              <div key={p}>
+                <dt>{all.charts.product(p)}</dt>
+                <dd>
+                  {t.session(SESSIONS[p].auction, day(SESSIONS[p].date))}: {t.productTerms[p]}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <WinnersTable />
+        </div>
+      </dialog>
     </section>
   );
 }
