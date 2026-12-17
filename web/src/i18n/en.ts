@@ -5,7 +5,7 @@ import type { Reference } from "../finance/defaults";
 
 export const en = {
   meta: {
-    title: "BESS Feasibility: is this battery worth buying in Brazil?",
+    title: "BESS Feasibility: is this battery worth building in Brazil?",
     description: "Value a battery in Brazil's hourly PLD market: four submarkets, a capacity contract against merchant arbitrage, and NPV, IRR and payback in BRL. See the results, and run your own.",
   },
   common: {
@@ -39,9 +39,9 @@ export const en = {
   },
   home: {
     heroChart: "The PLD and the battery's power over a representative week",
-    title: "Is this battery worth buying in Brazil?",
+    title: "Is this battery worth building in Brazil?",
     sub: "Where to put it, and whether to contract it in the capacity auction or run it merchant on the hourly PLD. Change the financial case and see the answer move at once.",
-    readMethod: "Read the method",
+    readMethod: "Methodology",
     heroCaption: "The PLD, and what the battery did with it",
     pathsLabel: "Where to start",
     resultsCard: {
@@ -90,11 +90,13 @@ export const en = {
     session: (auction: string, date: string) => `Leilão ${auction}, ${date}`,
     projects: "Projects",
     contracted: "Contracted MW",
-    revenueYear: "Fixed revenue / year",
+    contractedTotal: "Contracted MW (total)",
+    revenueYear: "Total fixed revenue / year",
     total: "Total",
+    totals: "Totals",
+    medians: "Medians",
     medianPaid: "Median paid, per MW-year",
     medianCapex: "Median capex, per MW",
-    medianNote: "Medians leave out one bid of R$ 0.03/MW-year, reported as a typing error.",
     showList: (n: number) => `See the ${n} projects`,
     listNote: "The bid is CCEE's Pdisp, the classification price after beta; the paid price is the bid over beta, about 11% above it at beta 0.90. Installed power is above contracted power on every project: the bidders overbuild.",
     productFilter: "Filter by product",
