@@ -149,6 +149,12 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
     setProduct(next);
   }
 
+  function chooseSubmarket(next: Submarket) {
+    setChosen(next);
+    // The flows sit below the inputs, out of sight from the table.
+    document.getElementById("flows")?.scrollIntoView();
+  }
+
   function chooseReference(next: Reference) {
     update({ ...form, ...referenceValues(product, next) });
   }
@@ -221,7 +227,7 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
       <section className="section" id="compare">
         <h2>{t.compareTitle}</h2>
         <p className="section-lede">{t.compareLede}</p>
-        <Comparison views={views} selected={view.submarket} onSelect={setChosen} />
+        <Comparison views={views} selected={view.submarket} onSelect={chooseSubmarket} />
       </section>
 
       <section className="section" id="inputs">
@@ -282,6 +288,14 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
         {fieldset(t.macro, t.macroNote, MACRO_FIELDS)}
         {fieldset(t.investment, t.investmentNote, INVESTMENT_FIELDS)}
         {fieldset(t.tax, t.taxNote, TAX_FIELDS)}
+        {/* The figures these inputs move sit above and below the form, so a copy stays in view while editing. */}
+        <div className="live-result">
+          <div className="k">{t.liveLabel(view.submarket)}</div>
+          <Stat k={t.merchantNpv} v={brlShort(view.merchant.npv)} />
+          <Stat k={t.merchantIrr} v={pct(view.merchant.irr)} />
+          <Stat k={t.contractedNpv} v={view.contracted ? brlShort(view.contracted.npv) : all.common.na} />
+          <Stat k={t.contractedIrr} v={view.contracted ? pct(view.contracted.irr) : all.common.na} />
+        </div>
       </section>
 
       <section className="section" id="flows">

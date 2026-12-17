@@ -520,6 +520,7 @@ export const en = {
     compareLede: "Submarkets are ranked by the merchant case. The contracted revenue is the same everywhere, so differences between submarkets there come only from the dispatch proxy and the reimbursement. Select a submarket to see its flows.",
     inputsTitle: "Financial inputs",
     inputsLede: "These run in your browser: nothing here starts a solve or counts against your runs. Inputs tagged <tag>assumption</tag> have no market source and are yours to replace.",
+    liveLabel: (submarket: string) => `${submarket}, with these inputs`,
     keepValid: "The figures keep the last valid inputs until the highlighted fields are fixed.",
     auctionProduct: "Auction product",
     product: (p: string) => `Product ${p}`,
