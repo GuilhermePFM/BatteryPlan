@@ -1,7 +1,7 @@
 # Battery dispatch and investment model
 
 Formulation of the BESS Feasibility investment question for Brazil's hourly PLD
-market: is this battery worth buying, in which submarket, and under which
+market: is this battery worth building, in which submarket, and under which
 business model?
 
 > **Status: implemented.** `src/battery_plan/modelling/` solves §2 to §6, and

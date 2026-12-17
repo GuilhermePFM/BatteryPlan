@@ -18,7 +18,7 @@ Cada informação traz seu nível de confiança:
 
 | Tema | Decisão |
 | --- | --- |
-| Pergunta do produto | Vale a pena comprar a bateria? |
+| Pergunta do produto | Vale a pena construir a bateria? |
 | Localização | A bateria fica em **um único submercado** e carrega e descarrega nele |
 | Escolha do submercado | É um resultado do produto |
 | Casos de negócio do MVP | **Dois casos separados**, comparados por submercado: **Contratada (LRCAP)**, com receita fixa menos ressarcimentos e penalidades, e **Merchant**, com arbitragem no PLD e sem receita fixa |

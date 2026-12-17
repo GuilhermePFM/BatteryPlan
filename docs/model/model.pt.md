@@ -2,7 +2,7 @@
 
 Tradução de [`model.md`](model.md), que é a referência. Formulação da pergunta de
 investimento do site Viabilidade BESS para o mercado de PLD horário do Brasil: vale a pena
-comprar esta bateria, em qual submercado e sob qual modelo de negócio?
+construir esta bateria, em qual submercado e sob qual modelo de negócio?
 
 > **Situação: implementado.** `src/battery_plan/modelling/` resolve as §2 a §6, e
 > `web/src/finance/` calcula a §8 no navegador.
