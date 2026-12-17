@@ -1,6 +1,7 @@
 // The results page of a run, driven by the v2 result payload alone
 // (contracts/v2/result.schema.json): the investment decision first, then the
 // dispatch behind it.
+import { useEffect, useRef } from "react";
 import { hasData } from "../charts/adapters";
 import { Figure } from "../charts/Figure";
 import * as charts from "../charts/options";
@@ -22,11 +23,21 @@ export function Dashboard({ result: r, runMonth }: { result: Result; runMonth?: 
   const w = r.detail.week;
   const shownCase = charts.detailCase(r);
   const current = useCurrentHeading(SECTIONS);
+  const toc = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    // As a row of pills, the row keeps the marked one in view, centred.
+    const nav = toc.current;
+    const link = nav?.querySelector<HTMLElement>("a.current");
+    if (!nav || !link || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2 });
+  }, [current]);
+
   const weekSpan = w.hora.length ? all.common.range(day(w.hora[0]), day(w.hora[w.hora.length - 1])) : "";
 
   return (
     <div className="dash">
-      <nav className="toc" aria-labelledby="toc-title">
+      <nav className="toc" ref={toc} aria-labelledby="toc-title">
         <p className="toc-title" id="toc-title">
           {t.sectionsNav}
         </p>
@@ -38,7 +49,6 @@ export function Dashboard({ result: r, runMonth }: { result: Result; runMonth?: 
       </nav>
 
       <div className="dash-body">
-
         {/* Keyed by the run, so another run's result starts from the default inputs. */}
         <Investment key={`${r.horizon.start}-${r.horizon.end}-${r.battery.power_mw}-${r.battery.volume_mwh}`} result={r} runMonth={runMonth} />
 

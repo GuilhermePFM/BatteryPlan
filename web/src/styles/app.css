@@ -838,6 +838,12 @@ table.data th .sort:focus-visible {
     display: none;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .toc {
+      scroll-behavior: smooth;
+    }
+  }
+
   .toc-title {
     display: none;
   }
