@@ -767,37 +767,101 @@ table.data th .sort:focus-visible {
   font-size: 14px;
 }
 
-.toc {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 2px 0 12px;
-  margin-bottom: 8px;
-  position: sticky;
-  top: 60px;
-  z-index: 10;
-  background: linear-gradient(var(--surface) 80%, transparent);
+/* The sections, as a sidebar in the manner of Notion's: a quiet list beside
+   the page, the section in view marked. Narrow screens get a row of pills. */
+.dash {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
 }
 
-.toc::-webkit-scrollbar {
-  display: none;
+.toc {
+  position: sticky;
+  top: 84px;
+  display: grid;
+  gap: 1px;
+  padding-top: 56px;
+}
+
+.toc-title {
+  margin: 0 0 6px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
 }
 
 .toc a {
-  flex: none;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   text-decoration: none;
-  border: 1px solid var(--line);
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--surface);
+  padding: 5px 10px;
+  border-radius: 6px;
+  transition: background-color 0.12s, color 0.12s;
 }
 
 .toc a:hover {
   color: var(--ink);
-  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+.toc a.current {
+  color: var(--ink);
+  font-weight: 500;
+  background: var(--surface-2);
+}
+
+.dash .section {
+  scroll-margin-top: 84px;
+}
+
+@media (max-width: 960px) {
+  .dash {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .toc {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0 12px;
+    margin-bottom: 8px;
+    top: 60px;
+    z-index: 10;
+    background: linear-gradient(var(--surface) 80%, transparent);
+  }
+
+  .toc::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toc-title {
+    display: none;
+  }
+
+  .toc a {
+    flex: none;
+    font-size: 13px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  .toc a:hover {
+    border-color: var(--line-strong);
+  }
+
+  .toc a.current {
+    border-color: var(--line-strong);
+  }
+
+  .dash .section {
+    scroll-margin-top: 110px;
+  }
 }
 
 /* The headline: one big number and the figures that qualify it. */

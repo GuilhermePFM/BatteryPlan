@@ -2,34 +2,15 @@
 // time, cut down to the model and investment layer (§1 to §6 and §8, see
 // methodology/extract.ts) and rendered with KaTeX here.
 import "katex/dist/katex.min.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import modelMarkdown from "../../../docs/model/model.md?raw";
 import modelMarkdownPt from "../../../docs/model/model.pt.md?raw";
 import { useI18n } from "../i18n";
 import { Rich } from "../i18n/Rich";
 import { repoUrl } from "../lib/config";
+import { useCurrentHeading } from "../lib/useCurrentHeading";
 import { extractMethodology } from "../methodology/extract";
 import { renderMarkdown } from "../methodology/render";
-
-function useCurrentHeading(ids: string[]): string | null {
-  const [current, setCurrent] = useState<string | null>(null);
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setCurrent(visible[0].target.id);
-      },
-      { rootMargin: "-80px 0px -70% 0px" },
-    );
-    for (const id of ids) {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    }
-    return () => observer.disconnect();
-  }, [ids]);
-  return current;
-}
 
 export default function Methodology() {
   const { locale, t: all } = useI18n();
