@@ -111,15 +111,26 @@ func startDynamo() {
 	}
 }
 
+// fakeQueue keeps the jobs sent at once in bodies and the delayed backstop
+// copies in delayed; fail and failDelayed refuse each kind.
 type fakeQueue struct {
-	mu     sync.Mutex
-	bodies []string
-	fail   bool
+	mu          sync.Mutex
+	bodies      []string
+	delayed     []string
+	fail        bool
+	failDelayed bool
 }
 
 func (q *fakeQueue) SendMessage(_ context.Context, in *sqs.SendMessageInput, _ ...func(*sqs.Options)) (*sqs.SendMessageOutput, error) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
+	if in.DelaySeconds > 0 {
+		if q.failDelayed {
+			return nil, fmt.Errorf("queue unavailable")
+		}
+		q.delayed = append(q.delayed, *in.MessageBody)
+		return &sqs.SendMessageOutput{}, nil
+	}
 	if q.fail {
 		return nil, fmt.Errorf("queue unavailable")
 	}
@@ -268,6 +279,10 @@ func TestQuotaUnderConcurrency(t *testing.T) {
 	if len(e.queue.bodies) != 3 {
 		t.Fatalf("%d jobs sent, want 3", len(e.queue.bodies))
 	}
+	// Every submission past the cache sends its backstop, spent or not.
+	if len(e.queue.delayed) != 10 {
+		t.Fatalf("%d backstops sent, want 10", len(e.queue.delayed))
+	}
 	for _, b := range e.queue.bodies {
 		if err := contracts.Validate(contracts.JobMessage, []byte(b)); err != nil {
 			t.Errorf("job-message invalid: %v\n%s", err, b)
@@ -407,6 +422,30 @@ func TestQueueFailureRefunds(t *testing.T) {
 	// The failed run does not answer a retry from the cache.
 	e.queue.fail = false
 	if r := e.do("POST", "/api/runs", "erin", request(2)); r.status != 202 {
+		t.Fatalf("retry: %d %s", r.status, r.raw)
+	}
+}
+
+func TestBackstop(t *testing.T) {
+	e := newEnv(t, quota.Limits{User: 3, Global: 60}, 1000)
+	r := e.do("POST", "/api/runs", "hugo", request(5))
+	if r.status != 202 || len(e.queue.delayed) != 1 || len(e.queue.bodies) != 1 {
+		t.Fatalf("%d %s, %d backstops, %d jobs", r.status, r.raw, len(e.queue.delayed), len(e.queue.bodies))
+	}
+	if e.queue.delayed[0] != e.queue.bodies[0] {
+		t.Fatalf("backstop %s differs from job %s", e.queue.delayed[0], e.queue.bodies[0])
+	}
+
+	// No backstop, no run: the quota is untouched and nothing is cached.
+	e.queue.failDelayed = true
+	if r := e.do("POST", "/api/runs", "hugo", request(6)); r.status != 503 || code(r.body) != "unavailable" {
+		t.Fatalf("%d %s", r.status, r.raw)
+	}
+	if u := e.usage("hugo"); u.User != 1 || u.Global != 1 {
+		t.Fatalf("counters %+v after a failed backstop", u)
+	}
+	e.queue.failDelayed = false
+	if r := e.do("POST", "/api/runs", "hugo", request(6)); r.status != 202 || r.body["cached"] != false {
 		t.Fatalf("retry: %d %s", r.status, r.raw)
 	}
 }

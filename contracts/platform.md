@@ -57,17 +57,23 @@ Days are UTC. `run_id` is a ULID (26 chars, Crockford base32).
 2. Compute `params_hash`. If `hash#<params_hash>` exists and its run is
    `queued`, `running` or `succeeded`, return that run (`200`, `cached: true`)
    without touching the quota. A pointer to a `failed` run is ignored.
-3. In one `TransactWriteItems`: add 1 to `quota#<sub>#<day>` on condition
+3. Send the job-message to SQS with `DelaySeconds = 900`, the backstop. If
+   the send fails, return 503 without spending anything. Should the run be
+   committed (step 4) but its job never sent (step 5) — the Lambda dies in
+   between — the backstop queues it fifteen minutes late; otherwise the
+   solver finds the run absent or no longer `queued` and skips it.
+4. In one `TransactWriteItems`: add 1 to `quota#<sub>#<day>` on condition
    `used < DAILY_USER_LIMIT`, add 1 to `global#<day>` on condition
    `used < DAILY_GLOBAL_LIMIT`, put the run (`queued`), put the cache pointer.
    A cancellation names which condition failed, and that picks the 429 code.
-4. Send the job-message to SQS. If the send fails, refund (below) and return 503.
+5. Send the job-message to SQS. If the send fails, refund (below) and return 503;
+   the backstop then finds the run `failed` and skips it.
 
 ### Finishing a run (solver)
 
 - On receiving a job: move the run `queued → running` on condition
-  `status = queued`. If the condition fails the message is a redelivery:
-  log and return without work.
+  `status = queued`. If the condition fails the message is a redelivery or
+  the API's backstop (the run may not exist): log and return without work.
 - Progress: write `progress` before each program, plus once at the end.
 - Deadline: solve within the invocation's remaining time less 45 s for the
   writes that follow; a solve out of time fails the run with `solver_failed`

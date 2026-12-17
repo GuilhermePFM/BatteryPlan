@@ -225,6 +225,16 @@ def test_a_redelivered_message_does_nothing(aws: Any, replay: list[float | None]
     assert "Contents" not in boto3.client("s3").list_objects_v2(Bucket=BUCKET, Prefix="plans/")
 
 
+def test_a_backstop_for_a_run_never_committed_does_nothing(
+    aws: Any, replay: list[float | None]
+) -> None:
+    """The API's delayed copy of a job whose transaction was refused."""
+    handler.handler(_event(_message()))
+
+    assert _item(aws, f"run#{RUN_ID}") is None
+    assert replay == []
+
+
 def test_a_rejected_price_file_fails_the_run_and_refunds_it_once(aws: Any) -> None:
     _queue(aws)
     handler.handler(_event(_message(key=BAD_KEY)))

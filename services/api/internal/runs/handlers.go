@@ -111,6 +111,10 @@ type submitted struct {
 	Cached bool   `json:"cached"`
 }
 
+// BackstopDelay is how long, in seconds, the backstop copy of a job waits
+// in the queue: SQS's maximum.
+const BackstopDelay = 900
+
 // POST /api/runs: validate, answer from the cache, or spend the quota and queue.
 func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 	ctx, user, now := r.Context(), userOf(r), s.now()
@@ -171,6 +175,23 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	run["pk"], run["expires_at"] = store.S(store.RunKey(runID)), expires
+
+	// The backstop: a copy of the job, delayed, sent before anything is
+	// spent. Should the run be committed but its job never sent (the Lambda
+	// dies in between), the copy queues it; in every other case the solver
+	// finds the run no longer queued, or absent, and skips the copy.
+	job, _ := json.Marshal(map[string]any{
+		"version": contracts.ContractVersion, "model_version": contracts.ModelVersion,
+		"run_id": runID, "params_hash": hash, "user_sub": user.Sub,
+		"request": req.Fields, "prices": jobPrices,
+	})
+	if _, err := s.Queue.SendMessage(ctx, &sqs.SendMessageInput{
+		QueueUrl: aws.String(s.QueueURL), MessageBody: aws.String(string(job)), DelaySeconds: BackstopDelay,
+	}); err != nil {
+		s.log().Error("send backstop", "run_id", runID, "err", err)
+		writeError(w, http.StatusServiceUnavailable, "unavailable", "The run could not be queued and has not counted against your quota; try again shortly.")
+		return
+	}
 	items := append(quota.Spend(s.Table, user.Sub, now, s.Limits),
 		types.TransactWriteItem{Put: &types.Put{
 			TableName: aws.String(s.Table), Item: run, ConditionExpression: aws.String("attribute_not_exists(pk)"),
@@ -210,11 +231,6 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	job, _ := json.Marshal(map[string]any{
-		"version": contracts.ContractVersion, "model_version": contracts.ModelVersion,
-		"run_id": runID, "params_hash": hash, "user_sub": user.Sub,
-		"request": req.Fields, "prices": jobPrices,
-	})
 	if _, err := s.Queue.SendMessage(ctx, &sqs.SendMessageInput{
 		QueueUrl: aws.String(s.QueueURL), MessageBody: aws.String(string(job)),
 	}); err != nil {
