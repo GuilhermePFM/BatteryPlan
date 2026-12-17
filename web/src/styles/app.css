@@ -582,12 +582,100 @@ table.data tr.total td {
   margin-top: 20px;
 }
 
-.winners-list > summary {
-  list-style: none;
+/* A modal panel that slides in from the right edge. */
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(1040px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow);
 }
 
-.winners-list > summary::-webkit-details-marker {
-  display: none;
+.drawer[open] {
+  display: flex;
+  flex-direction: column;
+  animation: drawer-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawer::backdrop {
+  background: rgba(10, 10, 9, 0.45);
+}
+
+.drawer[open]::backdrop {
+  animation: drawer-fade 0.32s ease-out;
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+
+.drawer-head h3 {
+  margin: 0;
+}
+
+.drawer-close {
+  width: 40px;
+  padding: 0;
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px var(--gutter) 24px;
+}
+
+.product-legend {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+.product-legend > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.product-legend dt {
+  font-weight: 600;
+}
+
+.product-legend dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes drawer-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer[open],
+  .drawer[open]::backdrop {
+    animation: none;
+  }
 }
 
 table.data th .sort {
