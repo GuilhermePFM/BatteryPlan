@@ -125,3 +125,12 @@ describe("records of an earlier model", () => {
     expect(isCurrentRecord({ version: 2, result: { version: 2, model_version: "older" } })).toBe(false);
   });
 });
+
+describe("the sensitivity table", () => {
+  it("puts the input that moves the NPV most first", () => {
+    const view = evaluatePortfolio(example, inputs, options)[0];
+    const at = (next: typeof inputs) => evaluateMerchant(next, view.physicalMerchant, view.merchantRevenue);
+    const spans = sensitivity({ ...inputs, captureFactor: view.captureFactor }, at, "merchant").map((r) => Math.abs(r.npvHigh - r.npvLow));
+    expect(spans).toEqual([...spans].sort((a, b) => b - a));
+  });
+});

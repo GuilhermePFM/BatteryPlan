@@ -141,9 +141,9 @@ export function cumulativeValue(r: Result, p: Palette): ChartOption {
   const d = r.detail.daily;
   const n = d.date.length;
   return {
-    ...base(p, { bottom: zoomRoom(n), top: 16 }),
+    ...base(p, { bottom: zoomRoom(n), top: 32 }),
     xAxis: timeAxis(p),
-    yAxis: axis(p, { type: "value", axisLabel: moneyAxis(p) }),
+    yAxis: axis(p, { type: "value", name: t.cumulativeAxis, nameGap: 8, axisLabel: moneyAxis(p) }),
     tooltip: { ...base(p).tooltip, valueFormatter: money },
     dataZoom: zoom(p, n),
     series: [lineSeries(t.cumulativeValue, pairs(d.date, cumulative(d.value_brl)), p.discharge, { areaStyle: { color: p.dischargeSoft } })],
@@ -156,10 +156,10 @@ export function monthlyValue(r: Result, p: Palette): ChartOption {
   const months = m?.month ?? [];
   const values = m?.value_brl ?? [];
   return {
-    ...base(p, { top: 16 }),
+    ...base(p, { top: 32 }),
     tooltip: { ...base(p).tooltip, axisPointer: { type: "shadow" }, valueFormatter: money },
     xAxis: axis(p, { type: "category", data: months.map(monthLabel), splitLine: { show: false } }),
-    yAxis: axis(p, { type: "value", axisLabel: moneyAxis(p) }),
+    yAxis: axis(p, { type: "value", name: t.monthAxis, nameGap: 8, axisLabel: moneyAxis(p) }),
     series: [
       {
         name: t.value,
@@ -179,10 +179,10 @@ export function rankingBars(r: Result, p: Palette): ChartOption {
   const t = messages().charts;
   const rows = r.ranking;
   return {
-    ...base(p, { top: 16 }),
+    ...base(p, { top: 32 }),
     tooltip: { ...base(p).tooltip, axisPointer: { type: "shadow" }, valueFormatter: money },
     xAxis: axis(p, { type: "category", data: rows.map((row) => row.submarket), splitLine: { show: false } }),
-    yAxis: axis(p, { type: "value", axisLabel: moneyAxis(p) }),
+    yAxis: axis(p, { type: "value", name: t.yearAxis, nameGap: 8, axisLabel: moneyAxis(p) }),
     series: [{ name: t.merchantBalanced, type: "bar", barMaxWidth: 56, data: rows.map((row) => row.balanced_year_brl), itemStyle: { color: p.discharge, borderRadius: [3, 3, 0, 0] } }],
   };
 }
@@ -375,14 +375,14 @@ export function dailyCyclesHistogram(r: Result, p: Palette): ChartOption {
   const bars = histogramBars(histogram(values, 40));
   const m = mean(values);
   return {
-    ...base(p, { top: 16 }),
+    ...base(p, { top: 32 }),
     tooltip: {
       ...base(p).tooltip,
       trigger: "item",
       formatter: (item: { data: [number, number, number, number] }) => `${t.cyclesRange(num(item.data[2], 2), num(item.data[3], 2))}<br/><b>${num(item.data[1])}</b> ${t.days}`,
     },
     xAxis: axis(p, { type: "value", scale: true, name: t.cyclesAxis, nameLocation: "middle", nameGap: 28, splitLine: { show: false } }),
-    yAxis: axis(p, { type: "value", minInterval: 1 }),
+    yAxis: axis(p, { type: "value", name: t.days, nameGap: 8, minInterval: 1 }),
     series: [
       {
         name: t.daysSeries,
@@ -404,20 +404,25 @@ export function cashFlowChart(flows: YearFlow[], capex: number, p: Palette): Cha
   const t = messages().charts;
   const labels = ["0", ...flows.map((f) => String(f.year))];
   const values = [-capex, ...flows.map((f) => f.cashFlow)];
+  const running = cumulative(values);
   return {
     ...base(p),
-    legend: legend(p, { data: [t.cashFlow, t.cumulative] }),
-    tooltip: { ...base(p).tooltip, axisPointer: { type: "shadow" }, valueFormatter: money },
-    xAxis: axis(p, { type: "category", data: labels, name: t.contractYear, nameLocation: "middle", nameGap: 26, splitLine: { show: false } }),
-    yAxis: axis(p, { type: "value", axisLabel: moneyAxis(p) }),
-    series: [
-      {
-        name: t.cashFlow,
-        type: "bar",
-        barMaxWidth: 26,
-        data: values.map((v) => ({ value: v, itemStyle: { color: v < 0 ? p.charge : p.discharge } })),
+    // One legend entry per bar colour: what leaves and what comes in.
+    legend: legend(p, { data: [t.cashIn, t.cashOut, t.cumulative] }),
+    tooltip: {
+      ...base(p).tooltip,
+      axisPointer: { type: "shadow" },
+      formatter: (items: { dataIndex: number }[]) => {
+        const i = items[0]?.dataIndex ?? 0;
+        return `<b>${t.contractYear} ${labels[i]}</b><br/>${t.cashFlow} ${money(values[i])}<br/>${t.cumulative} ${money(running[i])}`;
       },
-      lineSeries(t.cumulative, cumulative(values), p.ink, { lineStyle: { width: 1.6, color: p.ink } }),
+    },
+    xAxis: axis(p, { type: "category", data: labels, name: t.contractYear, nameLocation: "middle", nameGap: 26, splitLine: { show: false } }),
+    yAxis: axis(p, { type: "value", name: t.cashAxis, nameGap: 8, axisLabel: moneyAxis(p) }),
+    series: [
+      { name: t.cashIn, type: "bar", stack: "flow", barMaxWidth: 26, itemStyle: { color: p.discharge }, data: values.map((v) => (v >= 0 ? v : "-")) },
+      { name: t.cashOut, type: "bar", stack: "flow", barMaxWidth: 26, itemStyle: { color: p.charge }, data: values.map((v) => (v < 0 ? v : "-")) },
+      lineSeries(t.cumulative, running, p.ink, { lineStyle: { width: 1.6, color: p.ink } }),
     ],
   };
 }

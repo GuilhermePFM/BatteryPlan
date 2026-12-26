@@ -8,7 +8,7 @@ import * as charts from "../charts/options";
 import type { Palette } from "../charts/theme";
 import type { Result } from "../contracts/types";
 import { useI18n } from "../i18n";
-import { brl, day, num, pct } from "../lib/format";
+import { brlShort, day, num, pct } from "../lib/format";
 import { coarsePointer } from "../lib/pointer";
 import { useCurrentHeading } from "../lib/useCurrentHeading";
 import { Investment } from "./Investment";
@@ -111,7 +111,7 @@ export function Dashboard({ result: r, runMonth }: { result: Result; runMonth?: 
                         <td>
                           {c.submarket}, {all.common.cases[c.case]}
                         </td>
-                        <td>{brl(c.balanced_year_brl)}</td>
+                        <td>{brlShort(c.balanced_year_brl)}</td>
                         <td>{num(c.cycles_per_year, 0)}</td>
                         <td>{num(c.max_injection_hours)}</td>
                         <td>{c.method}</td>

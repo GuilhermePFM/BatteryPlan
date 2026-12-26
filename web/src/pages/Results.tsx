@@ -1,14 +1,10 @@
-import { Info, WarningCircle } from "@phosphor-icons/react";
-import { lazy, Suspense } from "react";
+import { ArrowRight, Info, Scales, WarningCircle } from "@phosphor-icons/react";
 import { Link } from "react-router";
 import { Dashboard } from "../dashboard/Dashboard";
 import { useI18n } from "../i18n";
 import { Rich } from "../i18n/Rich";
-import { brl, day, num, pct } from "../lib/format";
+import { brlShort, day, num, pct } from "../lib/format";
 import { useScenario } from "../lib/scenario";
-
-// The winners' list loads with its own data.
-const Winners = lazy(() => import("../auction/Winners"));
 
 export function Results() {
   const { t: all } = useI18n();
@@ -25,16 +21,11 @@ export function Results() {
           <p>{t.lede}</p>
         </div>
 
-        <Suspense fallback={<div className="chart-placeholder" style={{ height: 360, borderRadius: 14, marginTop: 32 }} />}>
-          <Winners />
-        </Suspense>
-
-        <div className="dash-head">
-          <h2>{t.analysisTitle}</h2>
-          {result ? <span className="dash-meta">{t.scenarioMeta(day(result.horizon.start), day(result.horizon.end))}</span> : null}
-        </div>
         <div className="results-head">
-          <p className="section-lede">{t.analysisLede}</p>
+          <div>
+            {result ? <p className="dash-meta">{t.scenarioMeta(day(result.horizon.start), day(result.horizon.end))}</p> : null}
+            <p className="section-lede">{t.analysisLede}</p>
+          </div>
           {result ? (
             <dl className="spec">
               <div>
@@ -61,7 +52,7 @@ export function Results() {
               </div>
               <div>
                 <dt>{t.merchantCeiling}</dt>
-                <dd>{t.perYear(brl(best?.balanced_year_brl))}</dd>
+                <dd>{t.perYear(brlShort(best?.balanced_year_brl))}</dd>
               </div>
             </dl>
           ) : null}
@@ -88,6 +79,15 @@ export function Results() {
             <Dashboard result={scenario.result} />
           )}
         </section>
+
+        <Link className="path-card context-card" to="/auction">
+          <Scales size={22} className="path-icon" aria-hidden="true" />
+          <h2>{t.auctionCard.title}</h2>
+          <p>{t.auctionCard.text}</p>
+          <span className="path-cta">
+            {t.auctionCard.cta} <ArrowRight size={16} weight="bold" aria-hidden="true" />
+          </span>
+        </Link>
       </div>
     </div>
   );

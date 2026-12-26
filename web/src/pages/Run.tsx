@@ -2,6 +2,7 @@ import { DownloadSimple, FileCsv, SignIn, WarningCircle, X } from "@phosphor-ico
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import templateUrl from "../../../contracts/examples/pld-template.csv?url";
+import { NumberInput } from "../app/NumberInput";
 import { useAuth } from "../auth/AuthProvider";
 import type { Me } from "../contracts/types";
 import { intlLocale, useI18n } from "../i18n";
@@ -89,10 +90,9 @@ function NumberField({ field, name, value, error, optional, help, placeholder, o
         </span>
         <span className="unit">{field.unit}</span>
       </label>
-      <input
+      <NumberInput
         id={id}
         name={name}
-        type="text"
         inputMode={field.integer ? "numeric" : "decimal"}
         autoComplete="off"
         spellCheck={false}
@@ -100,7 +100,7 @@ function NumberField({ field, name, value, error, optional, help, placeholder, o
         placeholder={placeholder ?? (optional ? t.run.noBudget : undefined)}
         aria-invalid={error ? true : undefined}
         aria-describedby={`${id}-help`}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={onChange}
       />
       {error ? (
         <span className="error-text" id={`${id}-help`}>
