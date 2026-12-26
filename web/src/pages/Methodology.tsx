@@ -27,6 +27,17 @@ export default function Methodology() {
   }, [locale]);
   const ids = useMemo(() => headings.map((h) => h.id), [headings]);
   const current = useCurrentHeading(ids);
+  const list = (
+    <ol>
+      {headings.map((h) => (
+        <li key={h.id} className={h.level === 3 ? "l3" : undefined}>
+          <a href={`#${h.id}`} className={current === h.id ? "current" : undefined}>
+            {h.text.replace(/\$/g, "")}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
 
   useEffect(() => {
     // Deep links: the route renders after the browser tried to scroll.
@@ -45,16 +56,15 @@ export default function Methodology() {
         </div>
         <div className="doc-layout">
           <nav className="doc-toc" aria-label={t.toc}>
-            <ol>
-              {headings.map((h) => (
-                <li key={h.id} className={h.level === 3 ? "l3" : undefined}>
-                  <a href={`#${h.id}`} className={current === h.id ? "current" : undefined}>
-                    {h.text.replace(/\$/g, "")}
-                  </a>
-                </li>
-              ))}
-            </ol>
+            {list}
           </nav>
+          {/* Phones have no sidebar: the contents fold into one line above the text. */}
+          <details className="doc-toc-fold">
+            <summary>{t.toc}</summary>
+            <nav aria-label={t.toc} onClick={(e) => (e.target as HTMLElement).closest("a") && e.currentTarget.parentElement?.removeAttribute("open")}>
+              {list}
+            </nav>
+          </details>
           <article className="prose" dangerouslySetInnerHTML={{ __html: html }} />
         </div>
       </div>

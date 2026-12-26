@@ -9,6 +9,7 @@ import type { Palette } from "../charts/theme";
 import type { Result } from "../contracts/types";
 import { useI18n } from "../i18n";
 import { brl, day, num, pct } from "../lib/format";
+import { coarsePointer } from "../lib/pointer";
 import { useCurrentHeading } from "../lib/useCurrentHeading";
 import { Investment } from "./Investment";
 
@@ -33,6 +34,7 @@ export function Dashboard({ result: r, runMonth }: { result: Result; runMonth?: 
     nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2 });
   }, [current]);
 
+  const zoomHint = coarsePointer() ? t.pinchZoom : t.dragZoom;
   const weekSpan = w.hora.length ? all.common.range(day(w.hora[0]), day(w.hora[w.hora.length - 1])) : "";
 
   return (
@@ -58,7 +60,7 @@ export function Dashboard({ result: r, runMonth }: { result: Result; runMonth?: 
             {t.pricesLede(r.detail.submarket, num(r.horizon.days), day(r.horizon.start), day(r.horizon.end), pct(r.battery.round_trip_efficiency, 0), pct(1 / r.battery.round_trip_efficiency - 1))}
           </p>
           <div className="figs">
-            <Figure title={t.bandTitle} note={t.dragZoom} result={r} build={charts.dailyPriceBand} height={300} label={t.bandLabel} available={hasData(d.price_max)} />
+            <Figure title={t.bandTitle} note={zoomHint} result={r} build={charts.dailyPriceBand} height={300} label={t.bandLabel} available={hasData(d.price_max)} />
           </div>
           <div className="figs figs-2">
             <Figure title={t.shapeTitle} note={t.shapeNote} result={r} build={charts.priceProfile} height={260} label={t.shapeLabel} available={hasData(r.detail.profile.price)} />
@@ -70,11 +72,11 @@ export function Dashboard({ result: r, runMonth }: { result: Result; runMonth?: 
           <h2>{t.dispatchTitle}</h2>
           <p className="section-lede">{t.dispatchLede(all.common.cases[r.detail.case], r.detail.submarket)}</p>
           <div className="figs">
-            <Figure title={t.weekTitle} note={t.weekNote(weekSpan)} result={r} build={weekFull} height={520} label={t.weekLabel} available={w.hora.length > 0} />
+            <Figure title={t.weekTitle} note={`${t.weekNote(weekSpan)} ${zoomHint}`} result={r} build={weekFull} height={520} label={t.weekLabel} available={w.hora.length > 0} />
             <Figure title={t.heatTitle} note={t.heatNote} result={r} build={charts.netPowerHeatmap} height={340} label={t.heatLabel} available={r.detail.net_power.date.length > 0} />
           </div>
           <div className="figs figs-3">
-            <Figure title={t.cumulativeTitle} note={t.dragZoom} result={r} build={charts.cumulativeValue} height={280} label={t.cumulativeLabel} available={hasData(d.value_brl)} />
+            <Figure title={t.cumulativeTitle} note={zoomHint} result={r} build={charts.cumulativeValue} height={280} label={t.cumulativeLabel} available={hasData(d.value_brl)} />
             <Figure title={t.monthlyTitle} result={r} build={charts.monthlyValue} height={280} label={t.monthlyLabel} available={Boolean(shownCase?.monthly.month.length)} />
           </div>
           <div className="figs">
@@ -92,7 +94,7 @@ export function Dashboard({ result: r, runMonth }: { result: Result; runMonth?: 
             <Figure title={t.histogramTitle} result={r} build={charts.dailyCyclesHistogram} height={260} label={t.histogramLabel} available={hasData(d.cycles)} />
             <div className="fig">
               <h3>{t.casesTitle}</h3>
-              <div className="table-scroll">
+              <div className="table-scroll" tabIndex={0} role="region" aria-label={t.casesTitle}>
                 <table className="data">
                   <thead>
                     <tr>

@@ -102,6 +102,8 @@ export function Layout() {
             <Link to="/privacy">{t.layout.privacy}</Link>
             <a href={`mailto:${contactEmail}`}>{t.layout.contact}</a>
           </nav>
+          {/* The header has no room for it on the narrowest phones. */}
+          <LanguageSwitch />
           <p className="footer-disclaimer">
             <Rich text={t.layout.disclaimer} tags={{ link: (text) => <Link to="/disclaimer">{text}</Link> }} />
           </p>

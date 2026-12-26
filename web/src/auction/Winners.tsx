@@ -87,7 +87,7 @@ function WinnersTable() {
           {t.shown(rows.length, WINNERS.length)}
         </span>
       </div>
-      <div className="table-scroll">
+      <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="winners-list-title">
         <table className="data winners-table">
           <thead>
             <tr>
@@ -153,7 +153,7 @@ export default function Winners() {
       <div className="figs">
         <div className="fig">
           <h3>{t.byProduct}</h3>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0} role="region" aria-label={t.byProduct}>
             <table className="data">
               <thead>
                 <tr className="groups">

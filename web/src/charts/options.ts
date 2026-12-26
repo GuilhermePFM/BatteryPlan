@@ -5,6 +5,7 @@ import type { Result, ResultCase } from "../contracts/types";
 import type { YearFlow } from "../finance/model";
 import { messages } from "../i18n";
 import { brl, brlShort, day, hourLabel, monthLabel, num } from "../lib/format";
+import { coarsePointer } from "../lib/pointer";
 import { bandHeight, cumulative, heatCells, histogram, histogramBars, isNum, mean, negate, pairs, type Value } from "./adapters";
 import type { ChartOption } from "./echarts";
 import type { Palette } from "./theme";
@@ -65,16 +66,25 @@ function timeAxis(p: Palette, extra: Record<string, unknown> = {}) {
   return axis(p, { type: "time", splitLine: { show: false }, ...extra });
 }
 
+/** Zoom inside the plot. On a touch screen a one-finger drag scrolls the page, and a pinch zooms. */
+function insideZoom(xAxisIndex: number | number[]) {
+  const touch = coarsePointer();
+  return { type: "inside", xAxisIndex, filterMode: "none", moveOnMouseMove: !touch, preventDefaultMouseMove: !touch };
+}
+
+/** A finger needs a taller slider than a mouse. */
+const sliderHeight = () => (coarsePointer() ? 28 : 18);
+
 /** Inside zoom always, plus a slider once there is something to zoom across. */
 function zoom(p: Palette, n: number, xAxisIndex: number | number[] = 0) {
-  const inside = { type: "inside", xAxisIndex, filterMode: "none" };
+  const inside = insideZoom(xAxisIndex);
   if (n <= 21) return [inside];
   return [
     inside,
     {
       type: "slider",
       xAxisIndex,
-      height: 18,
+      height: sliderHeight(),
       bottom: 4,
       filterMode: "none",
       borderColor: p.grid,
@@ -90,7 +100,7 @@ function zoom(p: Palette, n: number, xAxisIndex: number | number[] = 0) {
   ];
 }
 
-const zoomRoom = (n: number) => (n > 21 ? 36 : 8);
+const zoomRoom = (n: number) => (n > 21 ? sliderHeight() + 18 : 8);
 
 function lineSeries(name: string, data: unknown[], color: string, extra: Record<string, unknown> = {}) {
   return {
@@ -244,11 +254,12 @@ export function week(r: Result, p: Palette, compact = false): ChartOption {
   ];
   if (!compact) {
     series.push(
-      lineSeries(c.storage, pairs(t, w.storage_mwh), p.muted, {
+      // Lighter than the PLD line, so the two read apart in the legend.
+      lineSeries(c.storage, pairs(t, w.storage_mwh), p.faint, {
         xAxisIndex: 2,
         yAxisIndex: 2,
         showSymbol: false,
-        lineStyle: { width: 1.5, color: p.muted },
+        lineStyle: { width: 1.5, color: p.faint },
         areaStyle: { color: p.dark ? "rgba(163,162,157,0.12)" : "rgba(82,81,78,0.08)" },
       }),
     );
@@ -258,7 +269,19 @@ export function week(r: Result, p: Palette, compact = false): ChartOption {
     axis(p, { gridIndex: 1, type: "value", name: compact ? "" : c.powerAxis, nameGap: 6, splitNumber: 4 }),
   ];
   if (!compact) {
-    yAxes.push(axis(p, { gridIndex: 2, type: "value", min: 0, max: Math.ceil(r.battery.volume_mwh * 1.05 * 10) / 10, name: c.storedAxis, nameGap: 6, splitNumber: 2 }));
+    // The top is the volume plus a margin, not a round tick: its label would sit on the last one.
+    yAxes.push(
+      axis(p, {
+        gridIndex: 2,
+        type: "value",
+        min: 0,
+        max: Math.ceil(r.battery.volume_mwh * 1.05 * 10) / 10,
+        name: c.storedAxis,
+        nameGap: 6,
+        splitNumber: 2,
+        axisLabel: { color: p.muted, fontFamily: p.mono, fontSize: 11, showMaxLabel: false },
+      }),
+    );
   }
   return {
     ...base(p),
@@ -277,7 +300,7 @@ export function week(r: Result, p: Palette, compact = false): ChartOption {
     },
     xAxis: xAxes,
     yAxis: yAxes,
-    dataZoom: compact ? [] : [{ type: "inside", xAxisIndex: Array.from({ length: panels }, (_, i) => i), filterMode: "none" }],
+    dataZoom: compact ? [] : [insideZoom(Array.from({ length: panels }, (_, i) => i))],
     series,
   };
 }

@@ -1,6 +1,7 @@
 // Number formatting for the page. Every formatter takes null (an undefined
 // ratio, a day with nothing traded) and prints "n/a" rather than NaN. Digits and
-// month names follow the active language; the units never change.
+// month names follow the active language; the units never change. A no-break
+// space follows "R$", so a narrow column never leaves the sign alone on a line.
 import { intlLocale, messages } from "../i18n";
 
 const na = () => messages().common.na;
@@ -12,7 +13,7 @@ const ok = (value: N): value is number => typeof value === "number" && Number.is
 export function brl(value: N, digits = 0): string {
   if (!ok(value)) return na();
   const sign = value < 0 ? "-" : "";
-  return `${sign}R$ ${Math.abs(value).toLocaleString(intlLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+  return `${sign}R$\u00a0${Math.abs(value).toLocaleString(intlLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
 /** R$ 1.2k, R$ 34k, R$ 1.4m: for axes and tight tiles. */
@@ -20,11 +21,11 @@ export function brlShort(value: N): string {
   if (!ok(value)) return na();
   const sign = value < 0 ? "-" : "";
   const abs = Math.abs(value);
-  if (abs >= 1e9) return `${sign}R$ ${trim(abs / 1e9, 2)}bn`;
-  if (abs >= 1e6) return `${sign}R$ ${trim(abs / 1e6, 2)}m`;
-  if (abs >= 1e4) return `${sign}R$ ${trim(abs / 1e3, 0)}k`;
-  if (abs >= 1e3) return `${sign}R$ ${trim(abs / 1e3, 1)}k`;
-  return `${sign}R$ ${trim(abs, abs < 10 ? 2 : 0)}`;
+  if (abs >= 1e9) return `${sign}R$\u00a0${trim(abs / 1e9, 2)}bn`;
+  if (abs >= 1e6) return `${sign}R$\u00a0${trim(abs / 1e6, 2)}m`;
+  if (abs >= 1e4) return `${sign}R$\u00a0${trim(abs / 1e3, 0)}k`;
+  if (abs >= 1e3) return `${sign}R$\u00a0${trim(abs / 1e3, 1)}k`;
+  return `${sign}R$\u00a0${trim(abs, abs < 10 ? 2 : 0)}`;
 }
 
 function trim(value: number, digits: number): string {
