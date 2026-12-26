@@ -68,6 +68,9 @@ export function Layout() {
           </Link>
           <nav className="nav" aria-label={t.layout.mainNav}>
             <NavLink to="/results">{t.layout.results}</NavLink>
+            <NavLink to="/auction" className="nav-wide">
+              {t.layout.auction}
+            </NavLink>
             <NavLink to="/run">{t.layout.run}</NavLink>
             <NavLink to="/methodology">{t.layout.method}</NavLink>
             <NavLink to="/architecture" className="nav-wide">
@@ -98,6 +101,7 @@ export function Layout() {
               <GithubLogo size={15} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 4 }} />
               {t.layout.source}
             </a>
+            <Link to="/auction">{t.layout.auction}</Link>
             <Link to="/architecture">{t.layout.architecture}</Link>
             <Link to="/privacy">{t.layout.privacy}</Link>
             <a href={`mailto:${contactEmail}`}>{t.layout.contact}</a>

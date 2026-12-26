@@ -28,7 +28,7 @@ describe("schema-driven fields", () => {
     expect(BATTERY_FIELDS).toHaveLength(6);
     expect(values.battery.power_mw).toBe("30");
     expect(values.battery.duration_hours).toBe("4");
-    expect(values.battery.round_trip_efficiency).toBe("0.85");
+    expect(values.battery.round_trip_efficiency).toBe("85");
     expect(values.battery.charge_rate_mw).toBe("");
     expect(values.battery.discharge_rate_mw).toBe("");
     expect(values.battery.degradation_pct_per_cycle).toBe("0.001");
@@ -107,7 +107,7 @@ describe("validate", () => {
   });
 
   it("holds the derived rates to the schema", () => {
-    const huge = { ...defaultValues(), battery: { ...defaultValues().battery, power_mw: "2000", duration_hours: "24", round_trip_efficiency: "0.6" } };
+    const huge = { ...defaultValues(), battery: { ...defaultValues().battery, power_mw: "2000", duration_hours: "24", round_trip_efficiency: "60" } };
     expect(validate(huge)["battery.duration_hours"]).toMatch(/MWh/);
   });
 });
@@ -135,7 +135,7 @@ describe("buildRequest", () => {
   it("rebuilds the contract example from the form it fills", () => {
     const values = valuesFromRequest(example);
     expect(values.battery.duration_hours).toBe("4");
-    expect(values.battery.round_trip_efficiency).toBe("0.85");
+    expect(values.battery.round_trip_efficiency).toBe("85");
     expect(values.battery.charge_rate_mw).toBe("");
     expect(values.battery.discharge_rate_mw).toBe("");
     const request = buildRequest(values);
@@ -201,7 +201,7 @@ describe("the auction's sizing warnings", () => {
 
   it("names each contract limit", () => {
     expect(contractWarnings(withBattery({ duration_hours: "3" }))[0]).toMatch(/4 h/);
-    expect(contractWarnings(withBattery({ round_trip_efficiency: "0.8" }))[0]).toMatch(/0.85/);
+    expect(contractWarnings(withBattery({ round_trip_efficiency: "80" }))[0]).toMatch(/85%/);
     expect(contractWarnings(withBattery({ charge_rate_mw: "23" }))[0]).toMatch(/6 h/);
     expect(contractWarnings(withBattery({ discharge_rate_mw: "29" }))[0]).toMatch(/discharge rate/);
     // CRCAP 5.1.1(vii): the limit is on the contracted 4 h, so 8 h of volume needs no faster charger.

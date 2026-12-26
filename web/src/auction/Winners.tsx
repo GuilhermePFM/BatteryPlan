@@ -1,12 +1,14 @@
 // The LRCAP 2026 storage auction's winners: totals per product, paid price
-// against declared capex, and the full list. Loaded with its data on its own.
+// against declared capex, and the full list. The page of its own at /auction.
 import { CaretDown, CaretUp, Info, X } from "@phosphor-icons/react";
 import { useMemo, useRef, useState } from "react";
+import { Link } from "react-router";
 import { Chart } from "../charts/Chart";
 import { winnersScatter } from "../charts/options";
 import { usePalette } from "../charts/theme";
 import { referenceValues, type Product } from "../finance/defaults";
 import { useI18n } from "../i18n";
+import { Rich } from "../i18n/Rich";
 import { brl, brlShort, day, num } from "../lib/format";
 import { capexPerMw, COLLECTED, isExcluded, paidPerMw, SESSIONS, SUBMARKETS, summarize, WINNERS, type ProductSummary, type Winner } from "./winners";
 
@@ -140,9 +142,13 @@ export default function Winners() {
   const total = summarize(null);
   const cells = (s: ProductSummary) => [num(s.projects), num(s.contractedMw, 0), brlShort(s.fixedRevenue), s.medianPaid ? brl(s.medianPaid) : "", s.medianCapex ? brl(s.medianCapex) : ""];
   return (
-    <section className="section winners" id="winners" aria-labelledby="winners-title">
-      <h2 id="winners-title">{t.title}</h2>
-      <p className="section-lede">{t.lede(WINNERS.length)}</p>
+    <section className="winners" id="winners" aria-labelledby="winners-title">
+      <div className="page-head">
+        <h1 id="winners-title">{t.title}</h1>
+        <p>
+          <Rich text={t.lede(WINNERS.length)} tags={{ results: (text) => <Link to="/results">{text}</Link> }} />
+        </p>
+      </div>
       <div className="banner" style={{ marginTop: 16 }}>
         <Info size={18} aria-hidden="true" />
         <span>

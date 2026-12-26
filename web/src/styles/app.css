@@ -410,6 +410,27 @@ code {
   color: var(--ink);
 }
 
+/* A segmented choice with a visible name and a line on the selected option. */
+.actions.controls {
+  align-items: flex-start;
+  gap: 20px 32px;
+  margin-bottom: 20px;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 36ch;
+}
+
+.control-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
 /* -- hero ------------------------------------------------------------------- */
 
 .hero {
@@ -572,10 +593,6 @@ code {
 }
 
 /* -- auction winners -------------------------------------------------------- */
-
-.winners {
-  padding-top: 40px;
-}
 
 .winner-project,
 .winner-seller {
@@ -792,6 +809,19 @@ table.data th .sort:focus-visible {
 .dash-meta {
   color: var(--muted);
   font-size: 14px;
+}
+
+.page-head + .results-head {
+  margin-top: 28px;
+}
+
+.results-head .dash-meta {
+  margin-bottom: 8px;
+}
+
+/* The way out of the results to the auction behind their starting point. */
+.context-card {
+  margin-top: 48px;
 }
 
 /* The sections, as a sidebar in the manner of Notion's: a quiet list beside
@@ -1200,6 +1230,7 @@ table.data th .sort:focus-visible {
   the box: the page by default, the panel inside a figure or the drawer.
 */
 .table-scroll,
+.arch-scroll,
 .prose .katex-display {
   --scroll-bg: var(--surface);
   background:
@@ -1210,7 +1241,8 @@ table.data th .sort:focus-visible {
 }
 
 .fig .table-scroll,
-.drawer .table-scroll {
+.drawer .table-scroll,
+.arch-scroll {
   --scroll-bg: var(--panel);
 }
 

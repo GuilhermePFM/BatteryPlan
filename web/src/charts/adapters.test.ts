@@ -131,6 +131,15 @@ describe("chart options", () => {
     const flows = [{ year: 1, capacity: 1, revenue: 10, opex: 1, depreciation: 1, tax: 1, replacement: 0, cashFlow: 8 }];
     const option = cashFlowChart(flows, 100, LIGHT) as { xAxis: { data: string[] }; series: { data: unknown[] }[] };
     expect(option.xAxis.data).toEqual(["0", "1"]);
-    expect(option.series[1].data).toEqual([-100, -92]);
+    expect(option.series[0].data).toEqual(["-", 8]);
+    expect(option.series[1].data).toEqual([-100, "-"]);
+    expect(option.series[2].data).toEqual([-100, -92]);
+  });
+
+  it("gives each bar colour its own legend entry", () => {
+    const flows = [{ year: 1, capacity: 1, revenue: 10, opex: 1, depreciation: 1, tax: 1, replacement: 0, cashFlow: 8 }];
+    const option = cashFlowChart(flows, 100, LIGHT) as { legend: { data: string[] }; series: { name: string; itemStyle?: { color: string } }[] };
+    expect(option.legend.data).toEqual(option.series.map((s) => s.name));
+    expect(option.series[0].itemStyle?.color).not.toBe(option.series[1].itemStyle?.color);
   });
 });

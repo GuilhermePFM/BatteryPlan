@@ -2,7 +2,8 @@
 // move. All of it runs in the browser (model.md §8), so a change here needs no
 // new solve and no sign-in.
 import { WarningCircle } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { NumberInput } from "../app/NumberInput";
 import { Chart } from "../charts/Chart";
 import { cashFlowChart } from "../charts/options";
 import { usePalette } from "../charts/theme";
@@ -44,7 +45,26 @@ function Stat({ k, v, n }: { k: string; v: string; n?: string }) {
   );
 }
 
-function Field({ field, value, error, onChange }: { field: FinanceField; value: string; error?: string; onChange: (value: string) => void }) {
+/** A segmented choice with its name above it and what the selected option means below. */
+function Control({ id, label, help, children }: { id: string; label: string; help: string; children: ReactNode }) {
+  return (
+    <div className="control">
+      <span className="control-label" id={`${id}-label`}>
+        {label}
+      </span>
+      <div className="segmented" role="group" aria-labelledby={`${id}-label`} aria-describedby={help ? `${id}-help` : undefined}>
+        {children}
+      </div>
+      {help ? (
+        <span className="help" id={`${id}-help`}>
+          {help}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function Field({ field, value, error, placeholder, onChange }: { field: FinanceField; value: string; error?: string; placeholder?: string; onChange: (value: string) => void }) {
   const { t } = useI18n();
   const id = `fin-${field.key}`;
   return (
@@ -55,16 +75,16 @@ function Field({ field, value, error, onChange }: { field: FinanceField; value: 
         </span>
         <span className="unit">{field.unit}</span>
       </label>
-      <input
+      <NumberInput
         id={id}
-        type="text"
         inputMode="decimal"
         autoComplete="off"
         spellCheck={false}
         value={value}
+        placeholder={placeholder}
         aria-invalid={error ? true : undefined}
         aria-describedby={`${id}-help`}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={onChange}
       />
       {error ? (
         <span className="error-text" id={`${id}-help`}>
@@ -184,13 +204,19 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
   const sameBasis = result.cases.every((c) => Math.abs(c.last_twelve_months_brl - c.balanced_year_brl) <= 1e-6 * Math.max(1, Math.abs(c.balanced_year_brl)));
   const best = views[0].merchant;
 
+  // What an empty optional field stands for, shown in it.
+  const inUse: Partial<Record<FinanceField["key"], string>> = {
+    captureFactor: t.captureInUse(view.submarket, num(view.captureFactor * 100, 1)),
+    merchantReplaceEvery: all.investment.never,
+  };
+
   const fieldset = (legend: string, note: string, fields: FinanceField[]) => (
     <fieldset className="group">
       <legend>{legend}</legend>
       <p className="group-note">{note}</p>
       <div className="fields">
         {fields.map((field) => (
-          <Field key={field.key} field={field} value={form[field.key]} error={errors[field.key]} onChange={(value) => update({ ...form, [field.key]: value })} />
+          <Field key={field.key} field={field} value={form[field.key]} error={errors[field.key]} placeholder={inUse[field.key]} onChange={(value) => update({ ...form, [field.key]: value })} />
         ))}
       </div>
     </fieldset>
@@ -215,7 +241,7 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
         <div className="headline-main">
           <div className="label">{t.bestLabel}</div>
           <div className="big">{views[0].submarket}</div>
-          <p className="sub">{t.headline(brl(views[0].merchant.npv), pct(inputs.discountRate), pct(realDiscountRate(inputs.discountRate, inputs.ipca)))}</p>
+          <p className="sub">{t.headline(brlShort(views[0].merchant.npv), pct(inputs.discountRate), pct(realDiscountRate(inputs.discountRate, inputs.ipca)))}</p>
         </div>
         <div className="stats">
           <Stat k={t.merchantIrr} v={pct(best.irr)} n={best.irr === null && best.payback === null ? t.neverRepays : t.payback(years(best.payback))} />
@@ -241,29 +267,29 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
             <span>{t.keepValid}</span>
           </div>
         ) : null}
-        <div className="actions" style={{ marginBottom: 16 }}>
-          <div className="segmented" role="group" aria-label={t.auctionProduct}>
+        <div className="actions controls">
+          <Control id="control-product" label={t.auctionProduct} help={all.finance.products[product]}>
             {(["A", "B"] as Product[]).map((p) => (
               <button key={p} type="button" aria-pressed={product === p} title={all.finance.products[p]} onClick={() => chooseProduct(p)}>
                 {t.product(p)}
               </button>
             ))}
-          </div>
-          <div className="segmented" role="group" aria-label={t.reference}>
+          </Control>
+          <Control id="control-reference" label={t.reference} help={reference ? t.referenceTitle[reference] : ""}>
             {REFERENCES.map((r) => (
               <button key={r} type="button" aria-pressed={reference === r} title={t.referenceTitle[r]} onClick={() => chooseReference(r)}>
                 {t.referenceLabel[r]}
               </button>
             ))}
-          </div>
-          <div className="segmented" role="group" aria-label={t.revenueBasis}>
+          </Control>
+          <Control id="control-basis" label={t.revenueBasis} help={t.basisHelp[basis === "balanced" ? "balanced" : "last12"]}>
             <button type="button" aria-pressed={basis === "balanced"} onClick={() => setBasis("balanced")}>
               {t.balancedYear}
             </button>
             <button type="button" aria-pressed={basis === "last12"} onClick={() => setBasis("last12")}>
               {t.last12}
             </button>
-          </div>
+          </Control>
         </div>
         {!eligible || sameBasis ? (
           <div style={{ display: "grid", gap: 8, marginBottom: 16 }}>
@@ -319,7 +345,7 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
           </div>
         ) : null}
         <div className="facts">
-          <Stat k={t.npv} v={brl(evaluation.npv)} />
+          <Stat k={t.npv} v={brlShort(evaluation.npv)} />
           <Stat k={t.irr} v={evaluation.irr === null ? t.noSingleRate : pct(evaluation.irr)} />
           <Stat k={t.paybackLabel} v={years(evaluation.payback)} n={t.discounted(years(evaluation.discountedPayback))} />
           <Stat k={t.maxViableCapex} v={brlShort(shown === "contracted" ? view.contractedMaxCapex : view.merchantMaxCapex)} />
@@ -331,7 +357,7 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
           {shown === "contracted" ? (
             <Stat k={t.reimbursementBase} v={brlShort(view.reimbursement)} n={t.reimbursementNote} />
           ) : (
-            <Stat k={t.revenueBase} v={brlShort(view.merchantRevenue)} n={t.revenueNote(num(view.captureFactor, 3))} />
+            <Stat k={t.revenueBase} v={brlShort(view.merchantRevenue)} n={t.revenueNote(pct(view.captureFactor, 1))} />
           )}
         </div>
         <div className="figs">

@@ -16,20 +16,21 @@ export function brl(value: N, digits = 0): string {
   return `${sign}R$\u00a0${Math.abs(value).toLocaleString(intlLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
-/** R$ 1.2k, R$ 34k, R$ 1.4m: for axes and tight tiles. */
+/**
+ * Totals, axes and tight tiles: R$ 160.0m, R$ 1.2bn, R$ 34k. Millions and
+ * billions keep one decimal always, so a column of totals lines up. Amounts
+ * per MW are not totals: they take brl, in full.
+ */
 export function brlShort(value: N): string {
   if (!ok(value)) return na();
   const sign = value < 0 ? "-" : "";
   const abs = Math.abs(value);
-  if (abs >= 1e9) return `${sign}R$\u00a0${trim(abs / 1e9, 2)}bn`;
-  if (abs >= 1e6) return `${sign}R$\u00a0${trim(abs / 1e6, 2)}m`;
-  if (abs >= 1e4) return `${sign}R$\u00a0${trim(abs / 1e3, 0)}k`;
-  if (abs >= 1e3) return `${sign}R$\u00a0${trim(abs / 1e3, 1)}k`;
-  return `${sign}R$\u00a0${trim(abs, abs < 10 ? 2 : 0)}`;
-}
-
-function trim(value: number, digits: number): string {
-  return value.toLocaleString(intlLocale(), { maximumFractionDigits: digits });
+  const scale = messages().common.scale;
+  const fixed = (v: number, digits: number) => v.toLocaleString(intlLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  if (abs >= 1e9) return `${sign}R$\u00a0${fixed(abs / 1e9, 1)}\u00a0${scale.billion}`;
+  if (abs >= 1e6) return `${sign}R$\u00a0${fixed(abs / 1e6, 1)}\u00a0${scale.million}`;
+  if (abs >= 1e3) return `${sign}R$\u00a0${fixed(abs / 1e3, 0)}\u00a0${scale.thousand}`;
+  return `${sign}R$\u00a0${fixed(abs, 0)}`;
 }
 
 export function num(value: N, digits = 0): string {

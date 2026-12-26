@@ -34,6 +34,9 @@ export function Home() {
             <h1>{t.title}</h1>
             <p className="hero-sub">{t.sub}</p>
             <div className="hero-ctas">
+              <Link className="btn btn-primary" to="/results">
+                {t.seeResult} <ArrowRight size={16} weight="bold" aria-hidden="true" />
+              </Link>
               <Link className="btn btn-secondary" to="/methodology">
                 {t.readMethod}
               </Link>

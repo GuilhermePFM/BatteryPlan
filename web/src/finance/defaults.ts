@@ -125,7 +125,7 @@ const INVESTMENT_BOUNDS: FinanceBounds[] = [
   { key: "replacementShare", min: 0, max: 300, provenance: "assumption" },
   { key: "calendarFade", min: 0, max: 30, provenance: "assumption" },
   { key: "merchantReplaceEvery", min: 1, max: 15, integer: true, optional: true, provenance: "assumption" },
-  { key: "captureFactor", min: 0, max: 1, optional: true, provenance: "measured" },
+  { key: "captureFactor", min: 0, max: 100, optional: true, provenance: "measured" },
 ];
 
 export const INVESTMENT_FIELDS = INVESTMENT_BOUNDS.map((spec) => localized(spec));
@@ -202,7 +202,7 @@ export function toInputs(form: FinanceForm, powerMw: number, runMonth: string = 
   const every = form.merchantReplaceEvery.trim();
   const capture = form.captureFactor.trim();
   return {
-    captureOverride: capture === "" ? null : toNumber(capture),
+    captureOverride: capture === "" ? null : toNumber(capture) / 100,
     inputs: {
       fixedRevenue: n("bid"),
       ipca: percent("ipca"),

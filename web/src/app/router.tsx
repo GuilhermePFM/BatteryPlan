@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { createBrowserRouter } from "react-router";
 import { CALLBACK_PATH } from "../auth/AuthProvider";
 import { Architecture } from "../pages/Architecture";
+import { Auction } from "../pages/Auction";
 import { AuthCallback } from "../pages/AuthCallback";
 import { Disclaimer } from "../pages/Disclaimer";
 import { Home } from "../pages/Home";
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
     children: [
       { path: "/", element: <Home /> },
       { path: "/results", element: <Results /> },
+      { path: "/auction", element: <Auction /> },
       { path: "/run", element: <Run /> },
       { path: "/runs/:id", element: <RunStatus /> },
       { path: "/methodology", element: <Methodology /> },

@@ -81,12 +81,13 @@ const BATTERY_BOUNDS: FieldBounds[] = [
     step: "0.5",
   },
   {
+    // Typed in percent; the request takes a fraction.
     key: "round_trip_efficiency",
-    min: MIN_ROUND_TRIP,
-    max: 1,
+    min: Math.round(MIN_ROUND_TRIP * 100 * 1e6) / 1e6,
+    max: 100,
     integer: false,
-    default: 0.85,
-    step: "0.01",
+    default: 85,
+    step: "1",
   },
   {
     key: "charge_rate_mw",
@@ -174,7 +175,7 @@ export function valuesFromRequest(request: RunRequest): FormValues {
     values.battery = {
       power_mw: tidy(b.power_mw),
       duration_hours: tidy((b.volume_mwh * b.discharge_efficiency) / b.power_mw),
-      round_trip_efficiency: tidy(b.charge_efficiency * b.discharge_efficiency),
+      round_trip_efficiency: tidy(b.charge_efficiency * b.discharge_efficiency * 100),
       // A rate that matches the automatic one stays empty, so it keeps following the battery.
       charge_rate_mw: Math.abs(b.max_charge_mw - b.power_mw) < 1e-6 ? "" : String(b.max_charge_mw),
       discharge_rate_mw: Math.abs(delivered - b.power_mw) < 1e-6 ? "" : String(delivered),
@@ -253,11 +254,14 @@ export function inspectPriceCsv(name: string, size: number, data: Uint8Array): P
   return { ...info, firstDay: lines[1].slice(0, 10), lastDay: lines[lines.length - 1].slice(0, 10) };
 }
 
+/** The round trip typed in percent, as the fraction the model uses. */
+const roundTripFraction = (values: FormValues) => toNumber(values.battery.round_trip_efficiency) / 100;
+
 /** The physical request for typed values that are valid numbers (§2). */
 export function physicalBattery(values: FormValues): BatteryRequest {
   const power = toNumber(values.battery.power_mw);
   const hours = toNumber(values.battery.duration_hours);
-  const rte = toNumber(values.battery.round_trip_efficiency);
+  const rte = roundTripFraction(values);
   const charge = values.battery.charge_rate_mw.trim();
   const discharge = values.battery.discharge_rate_mw.trim();
   const oneWay = Math.sqrt(rte);
@@ -350,7 +354,7 @@ export function buildRequest(values: FormValues, pricesKey?: string): RunRequest
 export function roundTrip(values: FormValues): { efficiency: number; markup: number } | null {
   const field = BATTERY_FIELDS.find((f) => f.key === "round_trip_efficiency")!;
   if (numberError(values.battery.round_trip_efficiency, field)) return null;
-  const efficiency = toNumber(values.battery.round_trip_efficiency);
+  const efficiency = roundTripFraction(values);
   return { efficiency, markup: 1 / efficiency - 1 };
 }
 
@@ -359,13 +363,13 @@ export function contractWarnings(values: FormValues): string[] {
   if (BATTERY_FIELDS.some((f) => numberError(values.battery[f.key as BatteryKey], f, f.optional))) return [];
   const power = toNumber(values.battery.power_mw);
   const hours = toNumber(values.battery.duration_hours);
-  const rte = toNumber(values.battery.round_trip_efficiency);
+  const rte = roundTripFraction(values);
   const b = physicalBattery(values);
   const t = messages().validation;
   const out: string[] = [];
   if (power < CONTRACT_MIN_POWER_MW) out.push(t.underPower(formatBound(CONTRACT_MIN_POWER_MW)));
   if (hours < CONTRACT_MIN_HOURS) out.push(t.underHours(formatBound(CONTRACT_MIN_HOURS)));
-  if (rte < CONTRACT_MIN_RTE) out.push(t.underRte(formatBound(CONTRACT_MIN_RTE)));
+  if (rte < CONTRACT_MIN_RTE - 1e-9) out.push(t.underRte(`${formatBound(CONTRACT_MIN_RTE * 100)}%`));
   // CRCAP 5.1.1(vii) times the contracted 4 h of storage, not the whole volume.
   if (b.max_charge_mw * rte * CONTRACT_MAX_RECHARGE_HOURS < CONTRACT_MIN_HOURS * power * (1 - 1e-9)) {
     out.push(t.slowRecharge(formatBound(CONTRACT_MIN_HOURS), formatBound(CONTRACT_MAX_RECHARGE_HOURS)));
