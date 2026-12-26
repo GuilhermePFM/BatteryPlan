@@ -18,11 +18,11 @@ describe("the active language", () => {
 
   it("changes separators and words, and never the units", () => {
     expect(num(1234.5, 1)).toBe("1,234.5");
-    expect(brl(1234)).toBe("R$ 1,234");
+    expect(brl(1234)).toBe("R$\u00a01,234");
     setLocale("pt");
     expect(num(1234.5, 1)).toBe("1.234,5");
-    expect(brl(1234)).toBe("R$ 1.234");
-    expect(brlShort(2_500_000)).toMatch(/^R\$ 2,5\s?m$/);
+    expect(brl(1234)).toBe("R$\u00a01.234");
+    expect(brlShort(2_500_000)).toMatch(/^R\$\u00a02,5\s?m$/);
     expect(pct(0.85, 0)).toBe("85%");
     expect(day("2026-02-03")).toBe("3 fev 2026");
     expect(quarterLabel("2026-05-01")).toMatch(/^T2/);

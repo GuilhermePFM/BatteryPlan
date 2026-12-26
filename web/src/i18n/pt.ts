@@ -577,6 +577,7 @@ export const pt: Messages = {
     pricesLede: (submarket, days, from, to, roundTrip, markup) =>
       `${submarket}, ${days} dias, ${from} a ${to}. Com round trip de ${roundTrip}, uma venda precisa superar a compra em ${markup} para a operação compensar.`,
     dragZoom: "Arraste ou role para dar zoom.",
+    pinchZoom: "Use dois dedos para dar zoom.",
     bandTitle: "Faixa e média do dia",
     bandLabel: "PLD mínimo, médio e máximo diário",
     shapeTitle: "O perfil que a bateria arbitra",
@@ -588,7 +589,7 @@ export const pt: Messages = {
     dispatchTitle: "O que o plano faz",
     dispatchLede: (name, submarket) => `O despacho ${name} de ${submarket}. Acima da linha está a energia entregue, abaixo dela a energia comprada. Este é um plano com previsão perfeita e o valor mostrado é nominal.`,
     weekTitle: "Uma semana típica, hora a hora",
-    weekNote: (span) => `${span}: os sete dias cujo valor é a mediana de todas as sequências de sete. Role sobre o gráfico para dar zoom.`,
+    weekNote: (span) => `${span}: os sete dias cujo valor é a mediana de todas as sequências de sete.`,
     weekLabel: "PLD, potência e armazenamento em uma semana representativa",
     heatTitle: "Todos os dias de uma vez: potência líquida",
     heatNote: "Uma coluna por dia, uma linha por hora. Laranja é entrega, azul é carga.",

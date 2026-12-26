@@ -578,6 +578,7 @@ export const en = {
     pricesLede: (submarket: string, days: string, from: string, to: string, roundTrip: string, markup: string) =>
       `${submarket}, ${days} days, ${from} to ${to}. At a ${roundTrip} round trip, a sale has to beat its purchase by ${markup} before a trade pays.`,
     dragZoom: "Drag or scroll to zoom.",
+    pinchZoom: "Pinch to zoom.",
     bandTitle: "The day's range and mean",
     bandLabel: "Daily minimum, mean and maximum PLD",
     shapeTitle: "The shape the battery trades against",
@@ -589,7 +590,7 @@ export const en = {
     dispatchTitle: "What the plan does",
     dispatchLede: (name: string, submarket: string) => `The ${name} dispatch of ${submarket}. Above the line is energy delivered, below it energy bought. This is a perfect-foresight plan and the value it shows is nominal.`,
     weekTitle: "A typical week, hour by hour",
-    weekNote: (span: string) => `${span}: the seven days whose value is the median of every run of seven. Scroll on the chart to zoom.`,
+    weekNote: (span: string) => `${span}: the seven days whose value is the median of every run of seven.`,
     weekLabel: "PLD, power and storage over a representative week",
     heatTitle: "Every day at once: net power",
     heatNote: "A column per day, a row per hour. Orange is delivering, blue charging.",

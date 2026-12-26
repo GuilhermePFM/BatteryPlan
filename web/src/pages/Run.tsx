@@ -409,7 +409,7 @@ export function Run() {
                 ) : fileInfo ? (
                   <span className="help">{t.fileInfo(num(fileInfo.size / 1024, 0), day(fileInfo.firstDay), day(fileInfo.lastDay))}</span>
                 ) : (
-                  <span className="help">{t.drop}</span>
+                  <span className="help drop-hint">{t.drop}</span>
                 )}
               </div>
             </fieldset>

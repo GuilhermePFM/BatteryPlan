@@ -83,7 +83,7 @@ function Comparison({ views, selected, onSelect }: { views: SubmarketView[]; sel
   const { t: all } = useI18n();
   const t = all.investment;
   return (
-    <div className="table-scroll">
+    <div className="table-scroll" tabIndex={0} role="region" aria-label={t.compareTitle}>
       <table className="data">
         <thead>
           <tr>
@@ -349,7 +349,7 @@ export function Investment({ result, runMonth }: { result: Result; runMonth?: st
           <div className="fig">
             <h3>{t.movesTitle}</h3>
             <p className="fig-note">{t.movesNote}</p>
-            <div className="table-scroll">
+            <div className="table-scroll" tabIndex={0} role="region" aria-label={t.movesTitle}>
               <table className="data">
                 <thead>
                   <tr>
