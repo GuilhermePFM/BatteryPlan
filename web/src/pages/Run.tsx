@@ -11,6 +11,7 @@ import { localizeServerMessage } from "../i18n/server";
 import { toNumber } from "../lib/decimal";
 import { api, ApiError, describeError, uploadToPresigned } from "../lib/api";
 import { day, num, pct } from "../lib/format";
+import { readDraftFile, saveDraftFile } from "../lib/draftFile";
 import { sha256Hex } from "../lib/sha256";
 import {
   automaticRates,
@@ -28,6 +29,7 @@ import {
   inspectPriceCsv,
   numberError,
   physicalBattery,
+  resolvedDates,
   roundTrip,
   spanDays,
   startForHorizon,
@@ -123,7 +125,7 @@ export function Run() {
   const auth = useAuth();
   const navigate = useNavigate();
   const [values, setValues] = useState<FormValues>(readDraft);
-  const [horizon, setHorizon] = useState(() => String(spanDays(values) ?? ""));
+  const [horizon, setHorizon] = useState(() => String(spanDays(resolvedDates(values)) ?? ""));
   const [touched, setTouched] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [fileInfo, setFileInfo] = useState<PriceFileInfo | null>(null);
@@ -146,7 +148,9 @@ export function Run() {
   const shown = touched ? errors : {};
   const valid = Object.keys(errors).length === 0;
   const rt = roundTrip(values);
-  const span = spanDays(values);
+  // Blank dates follow the price data: the dates the run will actually use.
+  const dates = resolvedDates(values, fileInfo);
+  const span = spanDays(dates);
 
   useEffect(() => saveDraft(values), [values]);
 
@@ -178,17 +182,35 @@ export function Run() {
   const setBattery = (key: string, value: string) =>
     setValues((v) => ({ ...v, battery: { ...v.battery, [key]: value } }));
 
-  async function chooseFile(next: File | null) {
+  async function chooseFile(next: File | null, restored = false) {
     setFile(next);
     setFailure(null);
-    if (!next) {
-      setFileInfo(null);
-      return;
+    if (!restored) void saveDraftFile(next);
+    let info: PriceFileInfo | null = null;
+    if (next) {
+      const data = next.size <= MAX_UPLOAD_BYTES ? new Uint8Array(await next.arrayBuffer()) : new Uint8Array();
+      info = inspectPriceCsv(next.name, next.size, data);
+      setTouched(true);
     }
-    const data = next.size <= MAX_UPLOAD_BYTES ? new Uint8Array(await next.arrayBuffer()) : new Uint8Array();
-    setFileInfo(inspectPriceCsv(next.name, next.size, data));
-    setTouched(true);
+    setFileInfo(info);
+    // A blank date follows the new data, and the horizon with it.
+    if (!values.start.trim() || !values.end.trim()) {
+      const days = spanDays(resolvedDates(values, info));
+      if (days !== null) setHorizon(String(days));
+    }
   }
+
+  // The price file chosen before a sign-in redirect comes back with the rest of the draft.
+  useEffect(() => {
+    let live = true;
+    void readDraftFile().then((kept) => {
+      if (live && kept) void chooseFile(kept, true);
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
+  }, []);
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
@@ -229,7 +251,7 @@ export function Run() {
         pricesKey = ticket.prices_key;
       }
       setPhase("sending");
-      const created = await api.createRun(auth.token, buildRequest(values, pricesKey));
+      const created = await api.createRun(auth.token, buildRequest(values, pricesKey, fileInfo));
       navigate(`/runs/${encodeURIComponent(created.run_id)}`, { state: { cached: created.cached } });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) auth.dropSession();
@@ -244,7 +266,7 @@ export function Run() {
     return (e: ChangeEvent<HTMLInputElement>) => {
       const next = { ...values, [key]: e.target.value };
       setValues(next);
-      const days = spanDays(next);
+      const days = spanDays(resolvedDates(next, fileInfo));
       if (days !== null) setHorizon(String(days));
     };
   }
@@ -252,7 +274,7 @@ export function Run() {
   function onChangeHorizon(text: string) {
     setHorizon(text);
     if (numberError(text, HORIZON_FIELD)) return;
-    const start = startForHorizon(values.end, toNumber(text));
+    const start = startForHorizon(dates.end, toNumber(text));
     if (start) setValues((v) => ({ ...v, start }));
   }
 
@@ -330,7 +352,11 @@ export function Run() {
                     <span className="unit">{t.date}</span>
                   </label>
                   <input id="f-start" type="date" value={values.start} min={dateMin} max={dateMax} onChange={onChangeDate("start")} aria-invalid={shown.start ? true : undefined} />
-                  {shown.start ? <span className="error-text">{shown.start}</span> : <span className="help">{t.from(day(dateMin))}</span>}
+                  {shown.start ? (
+                    <span className="error-text">{shown.start}</span>
+                  ) : (
+                    <span className="help">{values.start.trim() ? t.from(day(dateMin)) : t.blankDate(day(dates.start))}</span>
+                  )}
                 </div>
                 <NumberField field={HORIZON_FIELD} name="horizon_days" value={horizon} error={shown.horizon_days} onChange={onChangeHorizon} />
                 <div className="field">
@@ -339,7 +365,11 @@ export function Run() {
                     <span className="unit">{t.dateInclusive}</span>
                   </label>
                   <input id="f-end" type="date" value={values.end} min={dateMin} max={dateMax} onChange={onChangeDate("end")} aria-invalid={shown.end ? true : undefined} />
-                  {shown.end ? <span className="error-text">{shown.end}</span> : <span className="help">{span ? t.days(num(span)) : t.upTo(day(dateMax))}</span>}
+                  {shown.end ? (
+                    <span className="error-text">{shown.end}</span>
+                  ) : (
+                    <span className="help">{!values.end.trim() ? t.blankDate(day(dates.end)) : span ? t.days(num(span)) : t.upTo(day(dateMax))}</span>
+                  )}
                 </div>
                 <NumberField
                   field={CYCLE_BUDGET_FIELD}

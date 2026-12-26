@@ -257,6 +257,28 @@ export function inspectPriceCsv(name: string, size: number, data: Uint8Array): P
 /** The round trip typed in percent, as the fraction the model uses. */
 const roundTripFraction = (values: FormValues) => toNumber(values.battery.round_trip_efficiency) / 100;
 
+/** The days the price data covers: the uploaded file when it reads cleanly, else the bundled prices. */
+export function priceSpan(file?: PriceFileInfo | null): { first: string; last: string } {
+  if (file && !file.problem && file.firstDay && file.lastDay) return { first: file.firstDay, last: file.lastDay };
+  return { first: BUNDLED_START, last: BUNDLED_END };
+}
+
+/**
+ * The form with a blank start or end replaced by the price data's own: the end
+ * by its last day, the start by its first, kept within MAX_SPAN_DAYS of the end.
+ */
+export function resolvedDates(values: FormValues, file?: PriceFileInfo | null): FormValues {
+  const span = priceSpan(file);
+  const end = values.end.trim() || span.last;
+  let start = values.start.trim();
+  if (!start) {
+    const last = parseDay(end);
+    const first = parseDay(span.first)!;
+    start = last === null ? span.first : dayToIso(Math.max(first, last - MAX_SPAN_DAYS));
+  }
+  return start === values.start && end === values.end ? values : { ...values, start, end };
+}
+
 /** The physical request for typed values that are valid numbers (§2). */
 export function physicalBattery(values: FormValues): BatteryRequest {
   const power = toNumber(values.battery.power_mw);
@@ -279,7 +301,8 @@ export function physicalBattery(values: FormValues): BatteryRequest {
 }
 
 /** Every rule the API applies before queueing, per field; empty when the form can be sent. */
-export function validate(values: FormValues, file?: PriceFileInfo | null): FormErrors {
+export function validate(typed: FormValues, file?: PriceFileInfo | null): FormErrors {
+  const values = resolvedDates(typed, file);
   const t = messages().validation;
   const errors: FormErrors = {};
   for (const field of BATTERY_FIELDS) {
@@ -339,7 +362,8 @@ export function validate(values: FormValues, file?: PriceFileInfo | null): FormE
 }
 
 /** The request body for a valid form. Optional fields are omitted, never null. */
-export function buildRequest(values: FormValues, pricesKey?: string): RunRequest {
+export function buildRequest(typed: FormValues, pricesKey?: string, file?: PriceFileInfo | null): RunRequest {
+  const values = resolvedDates(typed, file);
   const request: RunRequest = {
     battery: physicalBattery(values),
     start: values.start,

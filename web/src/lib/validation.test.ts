@@ -13,6 +13,7 @@ import {
   numberError,
   parseDay,
   physicalBattery,
+  resolvedDates,
   roundTrip,
   startForHorizon,
   validate,
@@ -221,5 +222,26 @@ describe("helpers", () => {
     const trip = roundTrip(defaultValues())!;
     expect(trip.efficiency).toBeCloseTo(0.85, 6);
     expect(trip.markup).toBeCloseTo(0.17647059, 6);
+  });
+});
+
+describe("blank dates", () => {
+  it("use the bundled prices' horizon", () => {
+    const blank = { ...defaultValues(), start: "", end: "" };
+    expect(resolvedDates(blank)).toMatchObject({ start: "2025-01-20", end: "2026-11-20" });
+    expect(validate(blank)).toEqual({});
+    expect(buildRequest(blank)).toMatchObject({ start: "2025-01-20", end: "2026-11-20" });
+  });
+
+  it("use the uploaded file's horizon, at most 730 days", () => {
+    const file = { name: "long.csv", size: 10, firstDay: "2023-01-01", lastDay: "2026-12-31" };
+    expect(resolvedDates({ ...defaultValues(), start: "", end: "" }, file)).toMatchObject({ start: "2024-12-31", end: "2026-12-31" });
+    expect(resolvedDates({ ...defaultValues(), start: "", end: "2024-12-31" }, file)).toMatchObject({ start: "2023-01-01" });
+    expect(resolvedDates({ ...defaultValues(), start: "2023-06-01", end: "" }, file)).toMatchObject({ end: "2026-12-31" });
+  });
+
+  it("fall back to the bundled prices when the file has a problem", () => {
+    const file = { name: "bad.csv", size: 10, problem: "broken" };
+    expect(resolvedDates({ ...defaultValues(), start: "", end: "" }, file)).toMatchObject({ start: "2025-01-20", end: "2026-11-20" });
   });
 });
