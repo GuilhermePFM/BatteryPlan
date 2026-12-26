@@ -40,10 +40,9 @@ export const en = {
   },
   home: {
     heroChart: "The PLD and the battery's power over a representative week",
-    title: "Is this battery worth building in Brazil?",
-    sub: "Where to put it, and whether to contract it in the capacity auction or run it merchant on the hourly PLD. Change the financial case and see the answer move at once.",
+    title: "Analyze the economic viability of a battery in Brazil",
+    sub: "Assess the battery financially for the capacity auction or merchant",
     readMethod: "Methodology",
-    heroCaption: "The PLD, and what the battery did with it",
     pathsLabel: "Where to start",
     resultsCard: {
       title: "Auction results",
@@ -52,10 +51,10 @@ export const en = {
     },
     runCard: {
       title: "Run your own battery",
-      text: "Change the battery, pick the bundled CCEE prices or upload your own PLD, and follow the solver live as it plans both cases.",
+      text: "Set the battery parameters, use the historical CCEE price or provide your own price assumption",
       cta: "Run a simulation",
     },
-    intro1: "A battery in Brazil can operate in two different ways. Under a capacity contract (LRCAP) it is paid a fixed revenue, indexed by IPCA, and the ONS dispatches it: the PLD settlement belongs to the CONCAP, so arbitrage is no income. As a merchant asset it earns the difference between hours of the PLD and has no fixed revenue.",
+    intro1: "We simulate the financial result of a contracted and a merchant battery. Under a capacity contract (LRCAP) it is paid a fixed revenue, indexed by IPCA, and the ONS dispatches it: the PLD settlement belongs to the CONCAP, so arbitrage is no income. As a merchant asset it earns the difference between hours of the PLD and has no fixed revenue.",
     intro2: "The solver plans every hour of every submarket for both cases. The investment layer then turns those plans into cash flows, NPV, IRR, payback, the highest capex that still pays and the lowest bid that does. The <method>methodology</method> has the formulation, and you can <run>run your own battery</run>.",
   },
   results: {

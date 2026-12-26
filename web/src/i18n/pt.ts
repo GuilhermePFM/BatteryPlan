@@ -39,10 +39,9 @@ export const pt: Messages = {
   },
   home: {
     heroChart: "O PLD e a potência da bateria em uma semana representativa",
-    title: "Vale a pena construir esta bateria no Brasil?",
-    sub: "Onde instalar e se é melhor contratá-la no leilão de capacidade ou operá-la como merchant no PLD horário. Mude o caso financeiro e veja a resposta mudar na hora.",
+    title: "Analise a viabilidade econômica de uma bateria no Brasil",
+    sub: "Avalie a bateria financeiramente para leilão de capacidade ou merchant",
     readMethod: "Metodologia",
-    heroCaption: "O PLD e o que a bateria fez com ele",
     pathsLabel: "Por onde começar",
     resultsCard: {
       title: "Resultados do leilão",
@@ -51,10 +50,10 @@ export const pt: Messages = {
     },
     runCard: {
       title: "Simule a sua bateria",
-      text: "Altere a bateria, escolha os preços da CCEE incluídos ou envie o seu próprio PLD, e acompanhe ao vivo o solver planejar os dois casos.",
+      text: "Defina os parâmetros da bateria, use o preço histórico da CCEE ou forneça a sua premissa de preço",
       cta: "Fazer uma simulação",
     },
-    intro1: "Uma bateria no Brasil pode operar de duas formas diferentes. Em um contrato de capacidade (LRCAP), ela recebe uma receita fixa indexada ao IPCA e é despachada pelo ONS: a liquidação no PLD pertence à CONCAP, então a arbitragem não gera receita. Como ativo merchant, ela ganha a diferença entre as horas do PLD e não tem receita fixa.",
+    intro1: "Simulamos o resultado financeiro de uma bateria contratada e merchant. Em um contrato de capacidade (LRCAP), ela recebe uma receita fixa indexada ao IPCA e é despachada pelo ONS: a liquidação no PLD pertence à CONCAP, então a arbitragem não gera receita. Como ativo merchant, ela ganha a diferença entre as horas do PLD e não tem receita fixa.",
     intro2: "O solver planeja cada hora de cada submercado nos dois casos. A camada de investimento transforma esses planos em fluxos de caixa, VPL, TIR, payback, o maior capex que ainda se paga e o menor lance viável. A <method>metodologia</method> traz a formulação, e você pode <run>simular a sua bateria</run>.",
   },
   results: {

@@ -456,7 +456,7 @@ code {
 .hero-visual-caption {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 2px 12px;
   font-size: 13px;
   color: var(--muted);
@@ -520,28 +520,6 @@ code {
 .path-card p {
   color: var(--muted);
   max-width: 52ch;
-}
-
-.path-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 24px;
-  margin: 4px 0 0;
-}
-
-.path-facts div {
-  border-top: 1px solid var(--line);
-  padding-top: 8px;
-}
-
-.path-facts dt {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.path-facts dd {
-  margin: 2px 0 0;
-  font-feature-settings: "tnum";
 }
 
 .path-cta {

@@ -7,7 +7,7 @@ import { usePalette } from "../charts/theme";
 import type { Result } from "../contracts/types";
 import { useI18n } from "../i18n";
 import { Rich } from "../i18n/Rich";
-import { brl, day } from "../lib/format";
+import { day } from "../lib/format";
 import { useScenario } from "../lib/scenario";
 
 function HeroChart({ result }: { result: Result | null }) {
@@ -25,7 +25,6 @@ export function Home() {
   const scenario = useScenario();
   const result = scenario.state === "ready" ? scenario.result : null;
   const w = result?.detail.week.hora ?? [];
-  const best = result?.ranking[0];
 
   return (
     <>
@@ -42,7 +41,6 @@ export function Home() {
           </div>
           <div className="hero-visual reveal reveal-2">
             <div className="hero-visual-caption">
-              <span>{t.heroCaption}</span>
               <span className="num">{w.length ? all.common.range(day(w[0]), day(w[w.length - 1])) : ""}</span>
             </div>
             <HeroChart result={result} />
@@ -56,18 +54,6 @@ export function Home() {
             <ChartLineUp size={22} className="path-icon" aria-hidden="true" />
             <h2>{t.resultsCard.title}</h2>
             <p>{t.resultsCard.text}</p>
-            {best ? (
-              <dl className="path-facts">
-                <div>
-                  <dt>{all.results.bestSubmarket}</dt>
-                  <dd>{best.submarket}</dd>
-                </div>
-                <div>
-                  <dt>{all.results.merchantCeiling}</dt>
-                  <dd>{all.results.perYear(brl(best.balanced_year_brl))}</dd>
-                </div>
-              </dl>
-            ) : null}
             <span className="path-cta">
               {t.resultsCard.cta} <ArrowRight size={16} weight="bold" aria-hidden="true" />
             </span>
